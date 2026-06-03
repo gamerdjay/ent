@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Franconville ENT</title>
+<style>
+:root{--bleu:#1a3a6b;--bleu-clair:#2a5298;--or:#c8a84b;--rouge:#b22222;--vert:#2d7a2d;--bg:#f0f4f8;--card:#ffffff;--texte:#1a2640;--muted:#6b7a99;--border:#dde3f0;--shadow:0 2px 12px rgba(26,58,107,.10);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--texte);min-height:100vh;}
+#alarm-overlay{display:none;position:fixed;inset:0;z-index:9999;flex-direction:column;align-items:center;justify-content:center;animation:alarmPulse .5s infinite alternate;}
+#alarm-overlay.incendie{background:#cc0000;display:flex;}
+#alarm-overlay.intrusion{background:#1a6b1a;display:flex;}
+#alarm-overlay .alarm-icon{font-size:120px;margin-bottom:20px;}
+#alarm-overlay .alarm-text{font-size:42px;font-weight:900;color:#fff;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.4);}
+#alarm-overlay .alarm-sub{font-size:24px;color:rgba(255,255,255,.9);margin-top:16px;text-align:center;}
+@keyframes alarmPulse{from{opacity:1;}to{opacity:.82;}}
+#login-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d2240 0%,#1a3a6b 60%,#2a5298 100%);}
+.login-box{background:white;border-radius:20px;padding:48px 40px;width:420px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.login-logo{text-align:center;margin-bottom:24px;}
+.login-logo img{width:90px;height:90px;object-fit:contain;}
+.login-title{text-align:center;font-size:22px;font-weight:700;color:var(--bleu);margin-bottom:4px;}
+.login-sub{text-align:center;font-size:13px;color:var(--muted);margin-bottom:32px;}
+.login-box label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.login-box input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;margin-bottom:18px;outline:none;transition:border-color .2s;}
+.login-box input:focus{border-color:var(--bleu-clair);}
+.btn-login{width:100%;padding:14px;background:var(--bleu);color:white;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;}
+.btn-login:hover{background:var(--bleu-clair);}
+.login-err{color:var(--rouge);font-size:13px;margin-top:-10px;margin-bottom:14px;display:none;}
+#app{display:none;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--bleu);color:white;height:60px;display:flex;align-items:center;padding:0 20px;gap:16px;box-shadow:0 2px 8px rgba(0,0,0,.2);position:sticky;top:0;z-index:100;}
+.topbar-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:white;}
+.topbar-logo img{width:36px;height:36px;object-fit:contain;border-radius:6px;background:white;padding:2px;}
+.topbar-title{font-size:16px;font-weight:700;}
+.topbar-title span{font-weight:400;opacity:.7;font-size:11px;display:block;}
+.topbar-spacer{flex:1;}
+.avatar-top{width:36px;height:36px;border-radius:50%;background:var(--or);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#1a2640;}
+.topbar-alarm-btn{background:none;border:1px solid rgba(255,255,255,.4);color:white;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;}
+.topbar-alarm-btn.fire{background:#cc2200;border-color:#cc2200;}
+.topbar-alarm-btn.intrusion-btn{background:#1a6b1a;border-color:#1a6b1a;}
+.btn-logout{background:none;border:none;color:rgba(255,255,255,.7);cursor:pointer;font-size:13px;padding:4px 8px;}
+.main-layout{display:flex;flex:1;}
+.sidebar{width:220px;background:var(--bleu);color:white;min-height:calc(100vh - 60px);padding:16px 0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;}
+.sidebar-section{padding:12px 16px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.45);}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;font-size:14px;color:rgba(255,255,255,.8);transition:all .15s;border-left:3px solid transparent;}
+.sidebar-item:hover{background:rgba(255,255,255,.08);color:white;}
+.sidebar-item.active{background:rgba(255,255,255,.12);color:white;border-left-color:var(--or);font-weight:600;}
+.content{flex:1;padding:24px;max-width:1100px;}
+.card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:24px;margin-bottom:20px;}
+.card-title{font-size:18px;font-weight:700;color:var(--bleu);margin-bottom:16px;}
+.page{display:none;}
+.page.active{display:block;}
+.carte-scolaire{background:linear-gradient(135deg,var(--bleu) 0%,var(--bleu-clair) 100%);border-radius:18px;padding:28px;color:white;max-width:420px;position:relative;overflow:hidden;}
+.carte-scolaire::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06);}
+.carte-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+.carte-avatar{width:64px;height:64px;border-radius:50%;background:var(--or);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#1a2640;border:3px solid rgba(255,255,255,.3);}
+.carte-name{font-size:20px;font-weight:700;}
+.carte-class{font-size:13px;opacity:.8;margin-top:2px;}
+.carte-id-num{font-family:monospace;font-size:12px;opacity:.6;}
+.carte-tickets-area{background:rgba(255,255,255,.12);border-radius:12px;padding:16px;margin-top:12px;}
+.carte-tickets-label{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.5px;}
+.carte-tickets-count{font-size:36px;font-weight:800;}
+.carte-tickets-sub{font-size:12px;opacity:.7;}
+.qr-area{text-align:center;margin-top:16px;}
+.qr-code{display:inline-block;padding:8px;background:white;border-radius:8px;}
+.recharge-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+.recharge-btn{padding:16px;border-radius:12px;border:2px solid var(--border);background:var(--card);cursor:pointer;font-size:14px;font-weight:600;text-align:center;transition:all .2s;}
+.recharge-btn:hover{border-color:var(--bleu);color:var(--bleu);transform:translateY(-1px);}
+.recharge-btn .amount{font-size:22px;font-weight:800;color:var(--bleu);display:block;}
+.pay-methods{display:flex;gap:10px;margin-top:12px;}
+.pay-method{flex:1;padding:10px;border:2px solid var(--border);border-radius:10px;background:var(--card);cursor:pointer;font-size:13px;text-align:center;transition:all .2s;}
+.pay-method.selected{border-color:var(--bleu);background:#e8f0fe;}
+.pay-method .picon{font-size:24px;display:block;margin-bottom:4px;}
+.scanner-area{border:3px dashed var(--border);border-radius:16px;padding:40px;text-align:center;background:var(--bg);}
+.scan-input{width:100%;padding:14px;font-size:18px;border:2px solid var(--bleu);border-radius:10px;text-align:center;font-family:monospace;margin-top:16px;}
+.actu-item{border-left:4px solid var(--bleu);padding:12px 16px;margin-bottom:12px;background:var(--bg);border-radius:0 10px 10px 0;}
+.actu-date{font-size:12px;color:var(--muted);}
+.actu-title{font-size:15px;font-weight:700;margin:4px 0;}
+.actu-body{font-size:14px;color:var(--muted);}
+.actu-tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;margin-bottom:6px;}
+.tag-kermesse{background:#fff3cd;color:#856404;}
+.tag-info{background:#d1ecf1;color:#0c5460;}
+.tag-secu{background:#f8d7da;color:#721c24;}
+.devoir-item{background:var(--bg);border-radius:10px;padding:14px 16px;margin-bottom:10px;border-left:4px solid var(--or);}
+.devoir-matiere{font-size:12px;font-weight:700;color:var(--or);text-transform:uppercase;}
+.devoir-title{font-size:15px;font-weight:600;margin:4px 0;}
+.devoir-date{font-size:12px;color:var(--muted);}
+.devoir-desc{font-size:13px;color:var(--muted);margin-top:4px;}
+.classe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;}
+.classe-item{text-align:center;padding:14px 8px;background:var(--bg);border-radius:12px;}
+.classe-avatar{width:52px;height:52px;border-radius:50%;background:var(--bleu);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:white;margin:0 auto 8px;}
+.classe-name{font-size:13px;font-weight:600;}
+.classe-role{font-size:11px;color:var(--muted);}
+.chat-container{display:flex;flex-direction:column;height:440px;}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;background:var(--bg);border-radius:12px;margin-bottom:12px;}
+.chat-msg{display:flex;gap:10px;margin-bottom:12px;}
+.chat-msg.moi{flex-direction:row-reverse;}
+.chat-bubble{max-width:60%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;}
+.chat-msg .chat-bubble{background:white;border-radius:4px 16px 16px 16px;}
+.chat-msg.moi .chat-bubble{background:var(--bleu);color:white;border-radius:16px 4px 16px 16px;}
+.chat-avatar-sm{width:32px;height:32px;border-radius:50%;background:var(--bleu);display:flex;align-items:center;justify-content:center;font-size:12px;color:white;font-weight:700;flex-shrink:0;}
+.chat-sender{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.chat-input-area{display:flex;gap:10px;}
+.chat-input-area input{flex:1;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;outline:none;}
+.chat-input-area button{padding:12px 20px;background:var(--bleu);color:white;border:none;border-radius:10px;cursor:pointer;font-weight:600;}
+.chat-warning{background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:8px 12px;font-size:12px;color:#856404;margin-bottom:10px;}
+.msg-blocked{background:#f8d7da;color:#721c24;font-size:12px;padding:6px 10px;border-radius:8px;margin-bottom:8px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;outline:none;font-family:inherit;}
+.form-group textarea{height:90px;resize:vertical;}
+.btn-primary{padding:12px 24px;background:var(--bleu);color:white;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-primary:hover{background:var(--bleu-clair);}
+.btn-success{background:var(--vert);}
+.photo-chapters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.chapter-btn{padding:8px 16px;border:1.5px solid var(--border);border-radius:20px;background:white;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);transition:all .2s;}
+.chapter-btn.active{background:var(--bleu);color:white;border-color:var(--bleu);}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.photo-thumb{border-radius:10px;overflow:hidden;background:#dde3f0;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;}
+.photo-add-area{border:2px dashed var(--border);border-radius:10px;padding:24px;text-align:center;color:var(--muted);cursor:pointer;font-size:13px;}
+.gar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;}
+.gar-app{background:white;border-radius:12px;border:1.5px solid var(--border);padding:16px;text-align:center;cursor:pointer;transition:all .2s;}
+.gar-app:hover{border-color:var(--bleu);transform:translateY(-2px);box-shadow:var(--shadow);}
+.gar-icon{font-size:36px;margin-bottom:8px;}
+.gar-name{font-size:13px;font-weight:700;color:var(--bleu);}
+.gar-cat{font-size:11px;color:var(--muted);}
+.gar-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:#d1ecf1;color:#0c5460;margin-top:4px;}
+.jeu-card{background:var(--bg);border-radius:14px;padding:20px;text-align:center;}
+.jeu-question{font-size:20px;font-weight:700;margin-bottom:20px;line-height:1.4;}
+.jeu-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.jeu-option{padding:14px;background:white;border:2px solid var(--border);border-radius:10px;cursor:pointer;font-size:15px;font-weight:600;transition:all .2s;}
+.jeu-option:hover{border-color:var(--bleu);color:var(--bleu);}
+.jeu-option.correct{background:#d4edda;border-color:var(--vert);color:var(--vert);}
+.jeu-option.wrong{background:#f8d7da;border-color:var(--rouge);color:var(--rouge);}
+.jeu-score{font-size:14px;color:var(--muted);margin-bottom:12px;}
+.jeu-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.jeu-tab{padding:8px 16px;border-radius:20px;border:1.5px solid var(--border);background:white;cursor:pointer;font-size:13px;font-weight:600;}
+.jeu-tab.active{background:var(--bleu);color:white;border-color:var(--bleu);}
+.admin-badge{background:#dc3545;color:white;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;}
+.admin-table{width:100%;border-collapse:collapse;font-size:14px;}
+.admin-table th{background:var(--bleu);color:white;padding:10px 12px;text-align:left;font-size:12px;text-transform:uppercase;}
+.admin-table td{padding:10px 12px;border-bottom:1px solid var(--border);}
+.admin-table tr:hover td{background:var(--bg);}
+.badge-role{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;}
+.badge-eleve{background:#d1ecf1;color:#0c5460;}
+.badge-parent{background:#d4edda;color:#155724;}
+.badge-prof{background:#fff3cd;color:#856404;}
+.badge-directrice{background:#f8d7da;color:#721c24;}
+.status-ok{color:var(--vert);font-weight:700;}
+.status-att{color:#856404;font-weight:700;}
+.stat-mini{background:var(--bleu);color:white;border-radius:10px;padding:16px;text-align:center;}
+.stat-mini .n{font-size:32px;font-weight:800;}
+.stat-mini .l{font-size:12px;opacity:.8;margin-top:4px;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.rdv-item{background:var(--bg);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+.rdv-icon{font-size:24px;}
+.rdv-info{flex:1;}
+.rdv-who{font-weight:700;font-size:14px;}
+.rdv-reason{font-size:13px;color:var(--muted);}
+.rdv-date{font-size:12px;color:var(--bleu);font-weight:600;}
+.btn-sm{padding:6px 12px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:700;}
+.btn-accept{background:#d4edda;color:#155724;}
+.btn-refuse{background:#f8d7da;color:#721c24;}
+#toast{position:fixed;bottom:30px;right:30px;background:var(--bleu);color:white;padding:14px 20px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.2);transform:translateY(100px);opacity:0;transition:all .3s;z-index:1000;max-width:320px;}
+#toast.show{transform:translateY(0);opacity:1;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:white;border-radius:18px;padding:32px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.modal h3{font-size:20px;font-weight:700;color:var(--bleu);margin-bottom:20px;}
+.modal-close{float:right;background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);}
+/* ── Changement mot de passe ──────────────────────────────────────────────── */
+#modal-change-pw .modal{border-radius:16px;}
+/* ── Notification chat ────────────────────────────────────────────────────── */
+#chat-notif{position:fixed;bottom:24px;right:24px;background:var(--bleu);color:white;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;box-shadow:0 4px 20px rgba(0,0,0,.25);cursor:pointer;z-index:500;display:none;animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+/* ── Devoirs état ─────────────────────────────────────────────────────────── */
+.devoir-item{position:relative;}
+.devoir-item.fait{opacity:.5;}
+.devoir-item.fait .devoir-title{text-decoration:line-through;}
+.devoir-urgent .devoir-date{color:var(--rouge)!important;font-weight:700;}
+.devoir-check{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;background:white;transition:all .2s;}
+.devoir-check.done{background:var(--vert);border-color:var(--vert);color:white;}
+.devoirs-tri{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.tri-btn{padding:5px 14px;border-radius:20px;border:1.5px solid var(--border);background:white;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s;}
+.tri-btn.active{background:var(--bleu);color:white;border-color:var(--bleu);}
+.btn-del-msg{background:none;border:none;color:#b22222;cursor:pointer;font-size:13px;padding:2px 6px;border-radius:4px;opacity:0;transition:opacity .2s;}
+.chat-msg:hover .btn-del-msg{opacity:1;}
+/* ── Espace parent ────────────────────────────────────────────────────────── */
+.parent-stat{background:var(--bg);border-radius:12px;padding:20px;text-align:center;}
+.parent-stat .n{font-size:36px;font-weight:800;color:var(--bleu);}
+.parent-stat .l{font-size:12px;color:var(--muted);margin-top:4px;}
+.recharge-history-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;}
+/* ── Inactivité ───────────────────────────────────────────────────────────── */
+#inactivity-warning{position:fixed;bottom:80px;right:24px;background:#856404;color:white;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:700;z-index:400;display:none;box-shadow:0 4px 16px rgba(0,0,0,.2);}
+
+/* ── 4. Responsive mobile ─────────────────────────────────────────────────── */
+.hamburger-btn{display:none;background:none;border:none;color:white;cursor:pointer;padding:6px;border-radius:6px;flex-direction:column;gap:5px;justify-content:center;align-items:center;}
+.hamburger-btn span{display:block;width:22px;height:2px;background:white;border-radius:2px;transition:all .3s;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:149;}
+.sidebar-overlay.open{display:block;}
+
+@media(max-width:720px){
+  .hamburger-btn{display:flex;}
+  .sidebar{position:fixed;top:60px;left:0;height:calc(100vh - 60px);z-index:150;transform:translateX(-100%);transition:transform .3s ease;width:260px;}
+  .sidebar.mobile-open{transform:translateX(0);}
+  .content{padding:14px;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .recharge-grid{grid-template-columns:1fr 1fr;}
+  #page-carte > div{grid-template-columns:1fr!important;}
+  .admin-tab-liaisons,#admin-tab-liaisons .form-group select{width:100%;}
+  .modal{width:95vw!important;}
+  .topbar-title span{display:none;}
+  #topbar-name{display:none;}
+}
+
+/* ── 7. Accessibilité : focus visible ──────────────────────────────────────── */
+:focus-visible{outline:3px solid var(--or);outline-offset:2px;}
+button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px;}
+
+/* ── 9. Messagerie privée parent↔prof ──────────────────────────────────────── */
+.mp-thread{background:var(--bg);border-radius:10px;padding:14px;margin-bottom:10px;cursor:pointer;border-left:4px solid var(--bleu-clair);transition:background .15s;}
+.mp-thread:hover{background:#e4eaf6;}
+.mp-thread-name{font-weight:700;font-size:14px;}
+.mp-thread-preview{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mp-thread-date{font-size:11px;color:var(--muted);}
+.mp-unread{background:var(--bleu);color:white;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:6px;}
+.mp-back-btn{background:none;border:none;color:var(--bleu);font-size:14px;font-weight:700;cursor:pointer;padding:0 0 12px 0;display:flex;align-items:center;gap:6px;}
+
+/* ── 10. Carnet de notes ───────────────────────────────────────────────────── */
+.notes-matiere{background:var(--bg);border-radius:12px;padding:16px;margin-bottom:12px;}
+.notes-matiere-title{font-weight:700;font-size:15px;color:var(--bleu);margin-bottom:10px;}
+.note-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.note-row:last-child{border-bottom:none;}
+.note-val{font-weight:800;font-size:17px;color:var(--bleu);}
+.note-val.mauvaise{color:var(--rouge);}
+.note-val.moyenne{color:#856404;}
+.note-val.bonne{color:var(--vert);}
+.note-moyenne-bar{height:8px;border-radius:4px;background:var(--border);margin-top:6px;overflow:hidden;}
+.note-moyenne-fill{height:100%;border-radius:4px;background:var(--bleu);}
+.appreciation-box{background:#fffbe6;border:1px solid #ffc107;border-radius:8px;padding:10px 14px;font-size:13px;color:#856404;margin-top:8px;}
+
+/* ── 12. Historique absences ───────────────────────────────────────────────── */
+.absence-history-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.absence-badge{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;}
+.absence-badge.maladie{background:#f8d7da;color:#721c24;}
+.absence-badge.medical{background:#d1ecf1;color:#0c5460;}
+.absence-badge.famille{background:#fff3cd;color:#856404;}
+.absence-badge.autre{background:#e2e3e5;color:#383d41;}
+.absence-status{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.absence-status.validee{background:#d4edda;color:#155724;}
+.absence-status.attente{background:#fff3cd;color:#856404;}
+</style>
+</head>
+<body>
+<div id="alarm-overlay" role="alert" aria-live="assertive" aria-atomic="true">
+
+<!-- Modale changement de mot de passe obligatoire -->
+<div class="modal-bg" id="modal-change-pw">
+  <div class="modal" style="max-width:380px;">
+    <div style="font-size:40px;text-align:center;margin-bottom:12px;">🔐</div>
+    <h3 style="text-align:center;">Créez votre mot de passe</h3>
+    <p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px;">C'est votre première connexion. Choisissez un mot de passe personnel.</p>
+    <div class="form-group">
+      <label>Nouveau mot de passe</label>
+      <input type="password" id="new-pw-1" placeholder="Au moins 6 caractères" style="width:100%;padding:11px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;">
+    </div>
+    <div class="form-group">
+      <label>Confirmer le mot de passe</label>
+      <input type="password" id="new-pw-2" placeholder="Répétez le mot de passe" style="width:100%;padding:11px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;">
+    </div>
+    <div id="pw-change-err" style="color:var(--rouge);font-size:13px;margin-bottom:12px;display:none;"></div>
+    <button class="btn-primary" style="width:100%;" onclick="validerNouveauMDP()">Enregistrer mon mot de passe</button>
+  </div>
+</div>
+
+<!-- Notification nouveau message chat -->
+<div id="chat-notif" onclick="showPage('chat');document.getElementById('chat-notif').style.display='none';">
+  💬 Nouveau message — voir le chat
+</div>
+
+<!-- Avertissement inactivité -->
+<div id="inactivity-warning">⏱ Déconnexion dans <span id="inactivity-countdown">60</span>s…</div>
+
+  <div class="alarm-icon" id="alarm-icon"></div>
+  <div class="alarm-text" id="alarm-text"></div>
+  <div class="alarm-sub" id="alarm-sub"></div>
+  <button onclick="dismissAlarm()" aria-label="Acquitter l'alarme (directrice uniquement)" style="margin-top:30px;padding:12px 32px;background:rgba(255,255,255,.2);border:2px solid white;color:white;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;">Acquitter (directrice uniquement)</button>
+</div>
+<div id="toast"></div>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo"><img src="logo.png" alt="Logo Franconville ENT"></div>
+    <div class="login-title">Franconville ENT</div>
+    <div class="login-sub">Espace Numerique de Travail &middot; Ecole elementaire</div>
+    <div class="login-err" id="login-err">Identifiant ou mot de passe incorrect</div>
+    <label>Identifiant</label>
+    <input type="text" id="login-id" placeholder="Ex: johnd427" autocomplete="username">
+    <label>Mot de passe</label>
+    <input type="password" id="login-pw" placeholder="..." autocomplete="current-password">
+    <button class="btn-login" onclick="doLogin()">Se connecter</button>
+    <button class="btn-login" style="margin-top:12px;background:var(--or);" onclick="openDirectriceCode()">Acces directrice</button>
+    <div id="directrice-code-box" style="display:block;background:var(--bg);border-radius:14px;padding:16px;margin-top:18px;">
+      <div style="font-size:14px;font-weight:700;color:var(--bleu);margin-bottom:10px;">Espace directrice</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Entrez le code directrice ci-dessous pour ouvrir l’espace directrice.</div>
+      <div class="form-group"><label>Code directrice</label><input type="password" id="directrice-code" placeholder="Tapez le code ici"></div>
+      <button class="btn-primary" style="width:100%;" onclick="validateDirectriceCode()">Valider le code</button>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:16px;">Acces securise &middot; Franconville ENT v2.0</p>
+    <div style="background:var(--bg);border-radius:10px;padding:12px;margin-top:14px;font-size:12px;color:var(--muted);">
+      <b>Seul le compte directrice est actif</b>.<br>
+      Identifiant : <code>directricef140</code><br>
+      Mot de passe : <code>Admin2015!</code><br>
+      Code directrice : <code>14082015</code>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <button class="hamburger-btn" id="hamburger-btn" aria-label="Ouvrir le menu de navigation" onclick="toggleMobileSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-logo">
+      <img src="logo.png" alt="Logo Franconville ENT">
+      <div class="topbar-title">Franconville ENT<span id="topbar-role"></span></div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div id="topbar-alarm-zone" style="display:none;gap:8px;display:none;">
+      <button class="topbar-alarm-btn fire" aria-label="Déclencher alarme incendie" onclick="triggerAlarm('incendie')">🔥 Incendie</button>
+      <button class="topbar-alarm-btn intrusion-btn" aria-label="Déclencher alarme intrusion" onclick="triggerAlarm('intrusion')">🏃 Intrusion</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;font-size:14px;">
+      <span id="topbar-name"></span>
+      <div class="avatar-top" id="topbar-avatar"></div>
+      <button class="btn-logout" aria-label="Se déconnecter" onclick="doLogout()">Déconnexion</button>
+    </div>
+  </div>
+  <div class="main-layout">
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+    <div class="sidebar" id="sidebar"></div>
+    <div class="content" id="content">
+
+      <div class="page active" id="page-accueil">
+        <!-- ── 5. Tableau de bord personnalisé ───────────────────────────── -->
+        <div id="dashboard-widgets" style="display:none;margin-bottom:20px;">
+          <div id="dashboard-content"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Actualités de l'école</div>
+          <div id="actu-list">
+            <div class="actu-item"><span class="actu-tag tag-kermesse">Kermesse</span><div class="actu-date">Vendredi 20 juin 2025</div><div class="actu-title">Kermesse des Bornes 2025 !</div><div class="actu-body">Grande fete de fin d'annee. Cantine via carte scolaire (1 ticket = 1 euro). Paiement CB ou especes sur place.</div></div>
+            <div class="actu-item"><span class="actu-tag tag-info">Information</span><div class="actu-date">Lundi 12 mai 2025</div><div class="actu-title">Trottinette oubliee</div><div class="actu-body">Une trottinette bleue marque Micro a ete retrouvee dans la cour. Recuperez-la a la direction.</div></div>
+            <div class="actu-item"><span class="actu-tag tag-info">Sortie</span><div class="actu-date">Mercredi 7 mai 2025</div><div class="actu-title">Sortie au Grand Palais - CE2A</div><div class="actu-body">Les eleves de CE2A ont visite l'exposition au Grand Palais. Photos disponibles dans l'espace photo.</div></div>
+          </div>
+          <div id="actu-form-zone" style="display:none;margin-top:20px;border-top:2px solid var(--border);padding-top:16px;">
+            <div style="font-size:15px;font-weight:700;margin-bottom:12px;">Ajouter une actualite</div>
+            <div class="form-group"><label>Titre</label><input type="text" id="new-actu-title" placeholder="Titre"></div>
+            <div class="form-group"><label>Contenu</label><textarea id="new-actu-body" placeholder="Contenu..."></textarea></div>
+            <div class="form-group"><label>Categorie</label><select id="new-actu-cat"><option value="kermesse">Kermesse</option><option value="info">Information</option><option value="secu">Securite</option></select></div>
+            <button class="btn-primary" onclick="addActu()">Publier</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-carte">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="card">
+            <div class="card-title">Ma carte scolaire</div>
+            <div class="carte-scolaire">
+              <div class="carte-header">
+                <div class="carte-avatar" id="carte-avatar-img">JS</div>
+                <div>
+                  <div class="carte-name" id="carte-nom">Jean Dupont</div>
+                  <div class="carte-class" id="carte-class">CE2A</div>
+                  <div class="carte-id-num" id="carte-id-display">#jeand234</div>
+                </div>
+              </div>
+              <div style="font-size:12px;opacity:.7;margin-bottom:8px;">Ecole Elementaire Franconville</div>
+              <div class="carte-tickets-area">
+                <div class="carte-tickets-label">Tickets cantine</div>
+                <div class="carte-tickets-count" id="carte-tickets">8</div>
+                <div class="carte-tickets-sub">x 1 euro = <span id="carte-valeur">8</span> euros</div>
+              </div>
+              <div class="qr-area">
+                <div class="qr-code"><canvas id="qr-canvas" width="80" height="80"></canvas></div>
+                <div style="font-size:10px;opacity:.6;margin-top:4px;">Scanner pour valider les tickets</div>
+              </div>
+              <button onclick="exportCartePDF()" style="margin-top:14px;width:100%;padding:10px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:white;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;" aria-label="Exporter la carte scolaire en PDF">📄 Exporter ma carte (PDF)</button>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Recharger ma carte</div>
+              <div style="font-size:14px;color:var(--muted);margin-bottom:12px;">Choisissez le nombre de tickets (1 euro / ticket)</div>
+              <div class="recharge-grid">
+                <div class="recharge-btn" onclick="selectRecharge(5)"><span class="amount">5</span>tickets - 5 euros</div>
+                <div class="recharge-btn" onclick="selectRecharge(10)"><span class="amount">10</span>tickets - 10 euros</div>
+                <div class="recharge-btn" onclick="selectRecharge(20)"><span class="amount">20</span>tickets - 20 euros</div>
+                <div class="recharge-btn" onclick="selectRecharge(50)"><span class="amount">50</span>tickets - 50 euros</div>
+              </div>
+              <div style="font-size:14px;color:var(--muted);margin:16px 0 8px;">Moyen de paiement</div>
+              <div class="pay-methods">
+                <div class="pay-method selected" id="pay-cb" onclick="selectPay('cb')"><span class="picon">&#128179;</span>Carte bancaire</div>
+                <div class="pay-method" id="pay-esp" onclick="selectPay('especes')"><span class="picon">&#128181;</span>Especes</div>
+              </div>
+              <div id="recharge-selected" style="background:var(--bg);border-radius:10px;padding:14px;margin-top:12px;display:none;">
+                <div style="font-size:13px;color:var(--muted);">Recapitulatif</div>
+                <div style="font-size:16px;font-weight:700;margin:4px 0;" id="recharge-recap"></div>
+                <button class="btn-primary btn-success" onclick="doRecharge()" style="margin-top:10px;width:100%;">Confirmer le paiement</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-scanner">
+        <div class="card">
+          <div class="card-title">Scanner de carte - Kermesse des Bornes</div>
+          <div style="font-size:14px;color:var(--muted);margin-bottom:20px;">Outil reserve aux benevoles AIPEF. Scannez ou saisissez l'identifiant.</div>
+          <div class="scanner-area">
+            <div style="font-size:48px;margin-bottom:12px;">&#128247;</div>
+            <div style="font-size:16px;font-weight:700;color:var(--bleu);">Scannez la carte scolaire</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px;">ou saisissez manuellement</div>
+            <input type="text" class="scan-input" id="scan-input" placeholder="Ex: jeand234" oninput="scanLookup()">
+          </div>
+          <div id="scan-result" style="display:none;margin-top:20px;"></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-devoirs">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+            <div class="card-title" style="margin-bottom:0;">Devoirs</div>
+            <button class="btn-primary" style="font-size:12px;padding:8px 14px;background:var(--or);color:#1a2640;" onclick="exportDevoirsPDF()" aria-label="Exporter les devoirs en PDF">📄 Exporter PDF</button>
+          </div>
+          <div class="devoirs-tri">
+            <button class="tri-btn active" onclick="triDevoirs('date',this)">📅 Par date</button>
+            <button class="tri-btn" onclick="triDevoirs('matiere',this)">📚 Par matière</button>
+            <button class="tri-btn" onclick="triDevoirs('fait',this)">✅ Non faits d'abord</button>
+          </div>
+          <div id="devoirs-list">
+            <div id="devoirs-empty" style="color:var(--muted);font-size:14px;padding:20px 0;">Aucun devoir pour le moment.</div>
+          </div>
+          <div id="devoirs-add-zone" style="display:none;margin-top:20px;border-top:2px solid var(--border);padding-top:16px;">
+            <div style="font-size:15px;font-weight:700;margin-bottom:12px;">Ajouter un devoir</div>
+            <div class="form-group"><label>Matiere</label><input type="text" id="new-dev-mat" placeholder="Ex: Mathematiques"></div>
+            <div class="form-group"><label>Titre</label><input type="text" id="new-dev-title" placeholder="Description"></div>
+            <div class="form-group"><label>Detail</label><textarea id="new-dev-desc" placeholder="Details..."></textarea></div>
+            <div class="form-group"><label>Date limite</label><input type="date" id="new-dev-date"></div>
+            <button class="btn-primary" onclick="addDevoir()">Ajouter</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-classe">
+        <div class="card">
+          <div class="card-title" id="classe-title">Ma classe</div>
+          <div class="classe-grid" id="classe-grid">
+            <div style="color:var(--muted);font-size:14px;grid-column:1/-1;">Chargement...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-chat">
+        <div class="card">
+          <div class="card-title">Chat de la classe</div>
+          <div class="chat-warning" id="chat-warning-text">Ce chat est modéré et visible par la professeure. Les mots inappropriés sont filtrés automatiquement.</div>
+          <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+              <div id="chat-empty" style="color:var(--muted);font-size:14px;text-align:center;padding:30px;">Aucun message pour l'instant. Soyez le premier à écrire !</div>
+            </div>
+            <div class="chat-input-area">
+              <input type="text" id="chat-input" placeholder="Ecrivez un message...">
+              <button onclick="sendChat()">Envoyer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Espace parent ──────────────────────────────────────────────── -->
+      <div class="page" id="page-parent">
+        <div class="card">
+          <div class="card-title" id="parent-child-name">Tableau de bord parent</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;">
+            <div class="parent-stat"><div class="n" id="parent-tickets">-</div><div class="l">Tickets restants</div></div>
+            <div class="parent-stat"><div class="n" id="parent-devoirs-count">-</div><div class="l">Devoirs en cours</div></div>
+            <div class="parent-stat"><div class="n" id="parent-devoirs-faits">-</div><div class="l">Devoirs faits</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📚 Devoirs de mon enfant</div>
+          <div id="parent-devoirs-list"><div style="color:var(--muted);font-size:14px;">Chargement...</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🧾 Historique des recharges</div>
+          <div id="parent-recharges-list"><div style="color:var(--muted);font-size:14px;">Aucune recharge enregistrée.</div></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-absences">
+        <div class="card">
+          <div class="card-title">Signaler une absence</div>
+          <div class="form-group"><label>Eleve concerne(e)</label><select id="abs-eleve"><option value="">-- Sélectionner --</option></select></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group"><label>Date de debut</label><input type="date" id="abs-debut"></div>
+            <div class="form-group"><label>Date de fin</label><input type="date" id="abs-fin"></div>
+          </div>
+          <div class="form-group"><label>Motif</label><select id="abs-motif"><option>Maladie</option><option>Rendez-vous medical</option><option>Raison familiale</option><option>Autre</option></select></div>
+          <div class="form-group"><label>Informations complementaires</label><textarea id="abs-info" placeholder="Precisions eventuelles..."></textarea></div>
+          <button class="btn-primary" onclick="signalerAbsence()">Signaler l'absence</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Demander un rendez-vous</div>
+          <div class="form-group"><label>Motif du rendez-vous</label><select id="rdv-motif"><option>Comportement en classe</option><option>Difficultes scolaires</option><option>Bilan de mi-trimestre</option><option>Situation familiale</option><option>Autre</option></select></div>
+          <div class="form-group"><label>Message a la professeure</label><textarea id="rdv-msg" placeholder="Expliquez le contexte..."></textarea></div>
+          <div class="form-group"><label>Disponibilites preferees</label><input type="text" id="rdv-dispo" placeholder="Ex: Lundi matin, mercredi apres-midi"></div>
+          <button class="btn-primary" onclick="demanderRDV()">Envoyer la demande</button>
+        </div>
+      </div>
+
+      <div class="page" id="page-photos">
+        <div class="card">
+          <div class="card-title">Photos de sorties</div>
+          <div class="photo-chapters" id="photo-chapters">
+            <button class="chapter-btn active" onclick="selectChapter(this,'grand-palais')">C1 - Le Grand Palais</button>
+            <button class="chapter-btn" onclick="selectChapter(this,'chateau-versailles')">C2 - Versailles</button>
+            <button class="chapter-btn" onclick="selectChapter(this,'musee-histoire')">C3 - Musee d'Histoire</button>
+          </div>
+          <div class="photo-grid" id="photo-grid">
+            <div class="photo-thumb">&#127963;</div>
+            <div class="photo-thumb">&#127912;</div>
+            <div class="photo-thumb">&#128247;</div>
+            <div class="photo-thumb">&#128444;</div>
+            <div class="photo-thumb">&#128220;</div>
+            <div class="photo-thumb">&#127994;</div>
+          </div>
+          <div id="photo-add-zone" style="display:none;margin-top:16px;">
+            <div class="photo-add-area" onclick="addFakePhoto()">Ajouter des photos a ce chapitre</div>
+            <div style="margin-top:12px;display:flex;gap:8px;">
+              <input type="text" id="new-chapter-name" placeholder="Nom du nouveau chapitre" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;">
+              <button class="btn-primary" onclick="addChapter()">Creer chapitre</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-gar">
+        <div class="card">
+          <div class="card-title">GAR - Ressources Numeriques Educatives</div>
+          <div style="font-size:14px;color:var(--muted);margin-bottom:20px;">Gestionnaire d'Acces aux Ressources numeriques de l'Education Nationale</div>
+          <div class="gar-grid" id="gar-grid">
+            <div class="gar-app" onclick="openGar('Lalilo')"><div class="gar-icon">&#128214;</div><div class="gar-name">Lalilo</div><div class="gar-cat">Lecture CP-CE1</div><div class="gar-badge">Actif</div></div>
+            <div class="gar-app" onclick="openGar('Mathador')"><div class="gar-icon">&#128290;</div><div class="gar-name">Mathador</div><div class="gar-cat">Calcul mental</div><div class="gar-badge">Actif</div></div>
+            <div class="gar-app" onclick="openGar('Scratch')"><div class="gar-icon">&#128568;</div><div class="gar-name">Scratch</div><div class="gar-cat">Programmation</div><div class="gar-badge">Actif</div></div>
+            <div class="gar-app" onclick="openGar('Pearltrees')"><div class="gar-icon">&#127807;</div><div class="gar-name">Pearltrees</div><div class="gar-cat">Curation</div><div class="gar-badge">Actif</div></div>
+            <div class="gar-app" onclick="openGar('Maxicours')"><div class="gar-icon">&#127891;</div><div class="gar-name">Maxicours</div><div class="gar-cat">Cours et exercices</div><div class="gar-badge">Actif</div></div>
+            <div class="gar-app" onclick="openGar('Canope')"><div class="gar-icon">&#127795;</div><div class="gar-name">Reseau Canope</div><div class="gar-cat">Ressources pedagog.</div><div class="gar-badge">Actif</div></div>
+          </div>
+          <div id="gar-add-zone" style="display:none;margin-top:20px;border-top:2px solid var(--border);padding-top:16px;">
+            <div style="font-size:15px;font-weight:700;margin-bottom:12px;">Ajouter un logiciel</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input type="text" id="gar-new-name" placeholder="Nom du logiciel" style="flex:1;min-width:180px;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;">
+              <input type="text" id="gar-new-cat" placeholder="Categorie" style="flex:1;min-width:140px;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;">
+              <button class="btn-primary" onclick="addGarApp()">Ajouter</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-jeux">
+        <div class="card">
+          <div class="card-title">Jeux educatifs</div>
+          <div class="jeu-tabs">
+            <button class="jeu-tab active" onclick="selectJeuTab(this,'maths')">Maths</button>
+            <button class="jeu-tab" onclick="selectJeuTab(this,'francais')">Francais</button>
+            <button class="jeu-tab" onclick="selectJeuTab(this,'culture')">Culture Generale</button>
+          </div>
+          <div class="jeu-score">Score : <span id="score-val">0</span> / <span id="score-total">0</span></div>
+          <div class="jeu-card">
+            <div class="jeu-question" id="jeu-question">Chargement...</div>
+            <div class="jeu-options" id="jeu-options"></div>
+            <div id="jeu-feedback" style="margin-top:14px;font-size:14px;font-weight:700;min-height:20px;"></div>
+            <button class="btn-primary" onclick="nextQuestion()" style="margin-top:16px;display:none;" id="btn-next">Question suivante</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-prof">
+        <div class="stat-grid">
+          <div class="stat-mini"><div class="n" id="stat-eleves">-</div><div class="l">Eleves</div></div>
+          <div class="stat-mini" style="background:var(--vert);"><div class="n" id="stat-presents">-</div><div class="l">Presents</div></div>
+          <div class="stat-mini" style="background:var(--or);color:#1a2640;"><div class="n" id="stat-absents">-</div><div class="l">Absents</div></div>
+          <div class="stat-mini" style="background:var(--rouge);"><div class="n" id="stat-rdv">-</div><div class="l">RDV en attente</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Demandes de rendez-vous</div>
+          <div class="rdv-item"><div class="rdv-icon">&#128106;</div><div class="rdv-info"><div class="rdv-who">Parents de Jean Dupont</div><div class="rdv-reason">Comportement en classe</div><div class="rdv-date">Disponibilites : Lundi matin</div></div><button class="btn-sm btn-accept" onclick="acceptRDV(this)">Accepter</button><button class="btn-sm btn-refuse" onclick="refuseRDV(this)">Refuser</button></div>
+          <div class="rdv-item"><div class="rdv-icon">&#128102;</div><div class="rdv-info"><div class="rdv-who">Mme Garcia (maman de Sofia)</div><div class="rdv-reason">Bilan de mi-trimestre</div><div class="rdv-date">Disponibilites : Mercredi apres-midi</div></div><button class="btn-sm btn-accept" onclick="acceptRDV(this)">Accepter</button><button class="btn-sm btn-refuse" onclick="refuseRDV(this)">Refuser</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Surveillance chat classe</div>
+          <div class="chat-warning">En tant que professeure, vous voyez tous les messages et pouvez en supprimer.</div>
+          <div class="chat-container">
+            <div class="chat-messages" id="chat-messages-prof">
+              <div style="color:var(--muted);text-align:center;padding:20px;font-size:14px;">Chargement...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-admin">
+        <div class="card">
+          <div class="card-title">Administration <span class="admin-badge">DIRECTRICE</span></div>
+          <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+            <button class="chapter-btn active" onclick="adminTab(this,'comptes')">Comptes</button>
+            <button class="chapter-btn" onclick="adminTab(this,'classes')">Classes</button>
+            <button class="chapter-btn" onclick="adminTab(this,'liaisons')">Liaisons parent-enfant</button>
+            <button class="chapter-btn" onclick="adminTab(this,'alarme')">Alarme urgence</button>
+          </div>
+          <div id="admin-tab-comptes">
+            <div style="margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <button class="btn-primary" onclick="openCreateModal()">Creer un compte</button>
+              <input type="text" placeholder="Rechercher..." style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;" oninput="filterTable(this.value)">
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="admin-table" id="admin-table">
+                <thead><tr><th>Identifiant</th><th>Nom</th><th>Role</th><th>Classe</th><th>Parent lie</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody id="admin-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="admin-tab-classes" style="display:none;">
+            <div style="font-size:14px;color:var(--muted);margin-bottom:20px;">Affectez un élève à une classe existante ou créez-en une nouvelle.</div>
+
+            <!-- Créer une nouvelle classe -->
+            <div style="background:var(--bg);border-radius:12px;padding:16px;margin-bottom:20px;">
+              <div style="font-size:13px;font-weight:700;color:var(--bleu);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px;">➕ Nouvelle classe</div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <input type="text" id="new-classe-name" placeholder="Ex: CE2A, CM1B..." style="flex:1;min-width:160px;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;">
+                <button class="btn-primary" onclick="creerClasse()">Créer</button>
+              </div>
+            </div>
+
+            <!-- Affecter un élève -->
+            <div style="background:var(--bg);border-radius:12px;padding:16px;margin-bottom:20px;">
+              <div style="font-size:13px;font-weight:700;color:var(--bleu);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px;">🎒 Affecter un élève à une classe</div>
+              <div class="form-group" style="margin-bottom:12px;">
+                <label>Élève</label>
+                <select id="link-eleve" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;">
+                  <option value="">-- Sélectionner un élève --</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:16px;">
+                <label>Classe</label>
+                <select id="link-classe" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;">
+                  <option value="">-- Sélectionner une classe --</option>
+                </select>
+              </div>
+              <button class="btn-primary" onclick="lierClasse()">Valider l'affectation</button>
+              <div id="classes-result" style="margin-top:14px;"></div>
+            </div>
+
+            <!-- Vue d'ensemble des classes -->
+            <div style="background:var(--bg);border-radius:12px;padding:16px;">
+              <div style="font-size:13px;font-weight:700;color:var(--bleu);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px;">📋 Classes existantes</div>
+              <div id="classes-overview"></div>
+            </div>
+          </div>
+          <div id="admin-tab-liaisons" style="display:none;">
+            <div style="font-size:14px;color:var(--muted);margin-bottom:16px;">Relier un enfant a un parent. Un compte enfant ne peut etre active sans parent lie.</div>
+            <div class="form-group"><label>Eleve</label><select id="lien-eleve"><option disabled>Chargement des élèves...</option></select></div>
+            <div class="form-group"><label>Parent a relier</label><select id="lien-parent"><option disabled>Chargement des parents...</option></select></div>
+            <button class="btn-primary" onclick="lierParent()">Lier parent et enfant</button>
+            <div id="liaisons-result" style="margin-top:16px;"></div>
+          </div>
+          <div id="admin-tab-alarme" style="display:none;">
+            <div style="font-size:14px;color:var(--muted);margin-bottom:20px;">En cas d'urgence, declencez l'alarme. Toutes les interfaces seront alertees immediatement (meme en silencieux).</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+              <div style="border:3px solid #cc2200;border-radius:16px;padding:24px;text-align:center;">
+                <div style="font-size:48px;margin-bottom:12px;">&#128293;</div>
+                <div style="font-size:16px;font-weight:700;color:#cc2200;margin-bottom:8px;">ALARME INCENDIE</div>
+                <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Fond rouge - Message evacuation</div>
+                <button onclick="triggerAlarm('incendie')" style="width:100%;padding:14px;background:#cc2200;color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">Declencher Incendie</button>
+              </div>
+              <div style="border:3px solid #1a6b1a;border-radius:16px;padding:24px;text-align:center;">
+                <div style="font-size:48px;margin-bottom:12px;">&#127939;</div>
+                <div style="font-size:16px;font-weight:700;color:#1a6b1a;margin-bottom:8px;">ALARME INTRUSION</div>
+                <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Fond vert - Message confinement</div>
+                <button onclick="triggerAlarm('intrusion')" style="width:100%;padding:14px;background:#1a6b1a;color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">Declencher Intrusion</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 9. Messagerie privée parent ↔ prof ──────────────────────── -->
+      <div class="page" id="page-messagerie">
+        <div class="card">
+          <div class="card-title">💬 Messagerie privée</div>
+          <div id="mp-liste-view">
+            <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Échanges privés entre parents et professeure. Modérés et confidentiels.</div>
+            <div id="mp-threads-list">
+              <div style="color:var(--muted);font-size:14px;padding:20px 0;text-align:center;">Aucune conversation pour l'instant.</div>
+            </div>
+            <div id="mp-new-zone" style="margin-top:20px;border-top:2px solid var(--border);padding-top:16px;display:none;">
+              <div style="font-size:14px;font-weight:700;margin-bottom:10px;">Nouvelle conversation</div>
+              <div class="form-group"><label>Destinataire</label><select id="mp-dest" aria-label="Choisir le destinataire"><option value="">-- Choisir --</option></select></div>
+              <div class="form-group"><label>Message</label><textarea id="mp-new-msg" placeholder="Votre message..." aria-label="Contenu du message"></textarea></div>
+              <button class="btn-primary" onclick="envoyerMP()">Envoyer</button>
+            </div>
+            <div id="mp-start-btn-zone" style="margin-top:16px;"></div>
+          </div>
+          <div id="mp-conv-view" style="display:none;">
+            <button class="mp-back-btn" onclick="showMPList()" aria-label="Retour à la liste des conversations">← Retour aux conversations</button>
+            <div style="font-size:15px;font-weight:700;color:var(--bleu);margin-bottom:12px;" id="mp-conv-title"></div>
+            <div class="chat-container" style="height:360px;">
+              <div class="chat-messages" id="mp-messages"></div>
+              <div class="chat-input-area">
+                <input type="text" id="mp-reply-input" placeholder="Répondre..." aria-label="Écrire une réponse">
+                <button onclick="repondreMP()" aria-label="Envoyer la réponse">Envoyer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 10. Carnet de notes / bulletins ─────────────────────────────── -->
+      <div class="page" id="page-notes">
+        <div class="card">
+          <div class="card-title">📊 Carnet de notes</div>
+          <div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="tri-btn active" onclick="selectTrimestre(this,1)" aria-pressed="true">Trimestre 1</button>
+            <button class="tri-btn" onclick="selectTrimestre(this,2)" aria-pressed="false">Trimestre 2</button>
+            <button class="tri-btn" onclick="selectTrimestre(this,3)" aria-pressed="false">Trimestre 3</button>
+          </div>
+          <div id="notes-content"><div style="color:var(--muted);font-size:14px;padding:20px;text-align:center;">Chargement...</div></div>
+          <div id="notes-add-zone" style="display:none;margin-top:20px;border-top:2px solid var(--border);padding-top:16px;">
+            <div style="font-size:15px;font-weight:700;margin-bottom:12px;">Saisir une note</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+              <div class="form-group"><label>Élève</label><select id="note-eleve" aria-label="Choisir un élève"><option value="">-- Élève --</option></select></div>
+              <div class="form-group"><label>Matière</label><input type="text" id="note-matiere" placeholder="Ex: Mathématiques" aria-label="Matière"></div>
+              <div class="form-group"><label>Note (/20)</label><input type="number" id="note-val" min="0" max="20" step="0.5" placeholder="Ex: 14" aria-label="Note sur 20"></div>
+            </div>
+            <div class="form-group"><label>Appréciation</label><input type="text" id="note-appre" placeholder="Commentaire du professeur..." aria-label="Appréciation"></div>
+            <div class="form-group"><label>Trimestre</label><select id="note-trim" aria-label="Trimestre"><option value="1">T1</option><option value="2">T2</option><option value="3">T3</option></select></div>
+            <button class="btn-primary" onclick="saisirNote()">Enregistrer la note</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 11. Export PDF (boutons intégrés aux pages concernées) ────── -->
+
+      <!-- ── 12. Historique des absences ─────────────────────────────────── -->
+      <div class="page" id="page-historique-absences">
+        <div class="card">
+          <div class="card-title">📋 Historique des absences</div>
+          <div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="absence-filter-eleve" aria-label="Filtrer par élève" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;" onchange="renderAbsenceHistory()">
+              <option value="">Tous les élèves</option>
+            </select>
+            <select id="absence-filter-statut" aria-label="Filtrer par statut" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;" onchange="renderAbsenceHistory()">
+              <option value="">Tous les statuts</option>
+              <option value="attente">En attente</option>
+              <option value="validee">Validée</option>
+            </select>
+          </div>
+          <div id="absence-history-list">
+            <div style="color:var(--muted);font-size:14px;padding:20px;text-align:center;">Aucune absence enregistrée.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-create')">x</button>
+    <h3>Creer un compte</h3>
+    <div class="form-group"><label>Role</label><select id="create-role" onchange="updateCreateForm()"><option value="eleve">Eleve</option><option value="parent">Parent</option><option value="prof">Professeur(e)</option></select></div>
+    <div class="form-group"><label>Prenom</label><input type="text" id="create-prenom" placeholder="Prenom" oninput="updateCreatePreview()"></div>
+    <div class="form-group"><label>Nom</label><input type="text" id="create-nom" placeholder="Nom de famille" oninput="updateCreatePreview()"></div>
+    <div id="create-extra"></div>
+    <div style="background:var(--bg);border-radius:10px;padding:14px;margin-bottom:16px;" id="create-preview">
+      <div style="font-size:12px;color:var(--muted);">Identifiant qui sera genere</div>
+      <div style="font-size:18px;font-weight:700;font-family:monospace;color:var(--bleu);" id="create-id-preview">-</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Un mot de passe temporaire est genere pour la premiere connexion. L'utilisateur devra le changer ensuite.</div>
+    </div>
+    <button class="btn-primary" onclick="createCompte()">Creer le compte</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, query, orderBy, onSnapshot, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// ── Firebase config ──────────────────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyDAD87-QLdNw5vwoZJ3XoCg9up_nzf7wXY",
+  authDomain: "beynelu-c4a8d.firebaseapp.com",
+  projectId: "beynelu-c4a8d",
+  storageBucket: "beynelu-c4a8d.firebasestorage.app",
+  messagingSenderId: "882914722221",
+  appId: "1:882914722221:web:4035c72f1afdd9faffe124",
+  measurementId: "G-GCJD0YYD3V"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+
+// ── Écran de chargement ──────────────────────────────────────────────────────
+document.getElementById('login-screen').style.display = 'none';
+const loadingDiv = document.createElement('div');
+loadingDiv.id = 'loading-screen';
+loadingDiv.style.cssText = 'min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d2240 0%,#1a3a6b 60%,#2a5298 100%);color:white;font-family:Segoe UI,sans-serif;gap:16px;';
+loadingDiv.innerHTML = '<div style="font-size:48px;">🏫</div><div style="font-size:20px;font-weight:700;">Franconville ENT</div><div style="font-size:14px;opacity:.7;">Chargement des données...</div><div style="width:48px;height:48px;border:4px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .8s linear infinite;"></div><style>@keyframes spin{to{transform:rotate(360deg);}}</style>';
+document.body.prepend(loadingDiv);
+
+// ── Mot de passe ─────────────────────────────────────────────────────────────
+async function hashPassword(password) {
+  const enc = new TextEncoder();
+  const hashBuffer = await crypto.subtle.digest('SHA-256', enc.encode(password));
+  return Array.from(new Uint8Array(hashBuffer)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function checkPassword(user, pw) {
+  if (!user) return false;
+  if (user.pw && user.pw === pw) return true;
+  if (user.pwTemp && user.pwTemp === pw) return true;
+  if (user.pwHash) return user.pwHash === await hashPassword(pw);
+  return false;
+}
+
+// ── Firebase : lecture / écriture ────────────────────────────────────────────
+async function saveUserToFirebase(id, userData) {
+  try {
+    const copy = JSON.parse(JSON.stringify(userData));
+    delete copy.pw; // ne jamais stocker le mot de passe legacy en clair
+    // pwTemp est gardé intentionnellement pour permettre la 1ère connexion
+    await setDoc(doc(db, 'users', id), copy);
+    console.log('Sauvegardé Firebase :', id);
+  } catch(e) {
+    console.error('Erreur Firebase setDoc :', e);
+    showToast('⚠️ Erreur sauvegarde Firebase');
+  }
+}
+
+async function saveUsersToStorage() {
+  // Sauvegarde tous les utilisateurs modifiés en parallèle
+  const tasks = Object.entries(USERS).map(([id, u]) => saveUserToFirebase(id, u));
+  await Promise.all(tasks);
+}
+
+async function loadUsersFromFirebase() {
+  const snapshot = await getDocs(collection(db, 'users'));
+  const loaded = {};
+  snapshot.forEach(docSnap => { loaded[docSnap.id] = docSnap.data(); });
+  return loaded;
+}
+
+// ── Utilisateurs (sera rempli depuis Firebase) ────────────────────────────────
+var USERS = {};
+var currentUser=null, currentUserId=null, selectedRecharge=0, selectedPay='cb',
+    jeuCategory='maths', jeuScore=0, jeuTotal=0, jeuAnswered=false, currentQ=null, toastTimer=null;
+
+// Hash correct de "Admin2015!" — vérifié
+const DIRECTRICE_CORRECT_HASH = 'cdf0cd3cc3996dab4924651c4ae67424bddfc2e6e792a3e721e789a1f0498015';
+
+// ── Initialisation : charge depuis Firebase ───────────────────────────────────
+async function initApp() {
+  try {
+    const loaded = await loadUsersFromFirebase();
+    const count = loaded ? Object.keys(loaded).length : 0;
+    console.log('Firebase: ' + count + ' compte(s) chargé(s)', Object.keys(loaded || {}));
+
+    if (count > 0) {
+      // ✅ Des comptes existent dans Firebase → on les utilise TELS QUELS
+      USERS = loaded;
+
+      // Si la directrice manque (jamais créée), on l'ajoute sans toucher aux autres
+      if (!USERS['directricef140']) {
+        USERS['directricef140'] = {
+          pwHash: DIRECTRICE_CORRECT_HASH,
+          role: 'directrice', nom: 'Directrice Leroy', initiales: 'DL', classe: null
+        };
+        await saveUserToFirebase('directricef140', USERS['directricef140']);
+        console.log('Compte directrice ajouté (manquant)');
+      }
+    } else {
+      // 🆕 Firebase vide → premier lancement, on crée uniquement la directrice
+      USERS['directricef140'] = {
+        pwHash: DIRECTRICE_CORRECT_HASH,
+        role: 'directrice', nom: 'Directrice Leroy', initiales: 'DL', classe: null
+      };
+      await saveUserToFirebase('directricef140', USERS['directricef140']);
+      console.log('Premier lancement : compte directrice créé');
+    }
+
+  } catch(e) {
+    console.error('Erreur Firebase :', e);
+    // Affiche un message d'erreur utile selon le type d'erreur
+    if (e.code === 'permission-denied') {
+      showToast('⚠️ Accès Firebase refusé. Vérifiez les règles Firestore.');
+    } else if (e.code === 'unavailable') {
+      showToast('⚠️ Firebase hors ligne. Vérifiez votre connexion internet.');
+    } else {
+      showToast('⚠️ Erreur Firebase : ' + (e.message || e.code || 'inconnue'));
+    }
+    // Fallback hors-ligne : directrice uniquement, rien d'autre
+    USERS = {
+      directricef140: {
+        pwHash: DIRECTRICE_CORRECT_HASH,
+        role: 'directrice', nom: 'Directrice Leroy', initiales: 'DL', classe: null
+      }
+    };
+  }
+
+  document.getElementById('loading-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+// ── 🔐 Changement de mot de passe ────────────────────────────────────────────
+async function validerNouveauMDP(){
+  var pw1=document.getElementById('new-pw-1').value;
+  var pw2=document.getElementById('new-pw-2').value;
+  var err=document.getElementById('pw-change-err');
+  err.style.display='none';
+  if(pw1.length<6){err.textContent='Le mot de passe doit contenir au moins 6 caractères.';err.style.display='block';return;}
+  if(pw1!==pw2){err.textContent='Les mots de passe ne correspondent pas.';err.style.display='block';return;}
+  currentUser.pwHash=await hashPassword(pw1);
+  currentUser.pwTemp=null;
+  currentUser.needsPasswordChange=false;
+  delete currentUser.pwTemp;
+  await saveUserToFirebase(currentUserId, currentUser);
+  document.getElementById('modal-change-pw').classList.remove('open');
+  showToast('✅ Mot de passe enregistré avec succès !');
+}
+
+// ── ⏱ Déconnexion automatique par inactivité (10 min) ────────────────────────
+var _inactivityTimer=null, _countdownTimer=null, _inactivityLimit=10*60*1000;
+function resetInactivityTimer(){
+  clearTimeout(_inactivityTimer);
+  clearInterval(_countdownTimer);
+  document.getElementById('inactivity-warning').style.display='none';
+  if(!currentUser) return;
+  _inactivityTimer=setTimeout(function(){
+    // Avertissement 60s avant
+    var left=60;
+    var warn=document.getElementById('inactivity-warning');
+    warn.style.display='block';
+    document.getElementById('inactivity-countdown').textContent=left;
+    _countdownTimer=setInterval(function(){
+      left--;
+      document.getElementById('inactivity-countdown').textContent=left;
+      if(left<=0){clearInterval(_countdownTimer);warn.style.display='none';doLogout();showToast('Déconnecté pour inactivité.');}
+    },1000);
+  }, _inactivityLimit);
+}
+function startInactivityTimer(){
+  ['mousemove','keydown','click','touchstart'].forEach(function(ev){
+    document.addEventListener(ev, resetInactivityTimer, {passive:true});
+  });
+  resetInactivityTimer();
+}
+
+// ── 6. Chat temps réel via onSnapshot (remplace le polling) ──────────────────
+var _chatUnsubscribe=null, _lastChatTs=0;
+function startChatPolling(){
+  stopChatPolling();
+  if(!currentUser) return;
+  var maClasse=(currentUser.classe||'global').replace(/[^a-zA-Z0-9]/g,'_');
+  var q=query(collection(db,'chat'),orderBy('ts','asc'));
+  _chatUnsubscribe=onSnapshot(q,function(snap){
+    snap.docChanges().forEach(function(change){
+      if(change.type!=='added') return;
+      var v=change.doc.data();
+      if(v.classe && v.classe!==maClasse) return;
+      if(v.ts<=_lastChatTs) return;
+      _lastChatTs=v.ts;
+      var activePage=document.querySelector('.page.active');
+      if(activePage&&activePage.id==='page-chat'){
+        if(v.userId!==currentUserId) appendChatMsg(v);
+        var msgs=document.getElementById('chat-messages');
+        if(msgs) msgs.scrollTop=msgs.scrollHeight;
+      } else if(v.userId!==currentUserId){
+        var notif=document.getElementById('chat-notif');
+        if(notif){notif.style.display='block';setTimeout(function(){notif.style.display='none';},5000);}
+      }
+    });
+  },function(err){console.warn('onSnapshot chat erreur:',err);});
+}
+function stopChatPolling(){
+  if(_chatUnsubscribe){_chatUnsubscribe();_chatUnsubscribe=null;}
+}
+
+async function supprimerMessage(msgId){
+  if(!confirm('Supprimer ce message ?')) return;
+  try{
+    await deleteDoc(doc(db,'chat',msgId));
+    loadChat();
+    if(document.getElementById('chat-messages-prof')) loadChatProf();
+    showToast('Message supprimé.');
+  }catch(e){showToast('Erreur suppression: '+(e.code||e.message));}
+}
+
+async function loadChatProf(){
+  var maClasse=(currentUser.classe||'global').replace(/[^a-zA-Z0-9]/g,'_');
+  var msgs=document.getElementById('chat-messages-prof');
+  if(!msgs) return;
+  msgs.innerHTML='<div style="color:var(--muted);text-align:center;padding:20px;">Chargement...</div>';
+  try{
+    var snap=await getDocs(query(collection(db,'chat'),orderBy('ts','asc')));
+    msgs.innerHTML='';
+    var any=false;
+    snap.forEach(function(d){
+      var v=d.data(),id=d.id;
+      if(v.classe&&v.classe!==maClasse) return;
+      any=true;
+      var div=document.createElement('div');
+      div.className='chat-msg';
+      div.style.position='relative';
+      div.innerHTML='<div class="chat-avatar-sm">'+v.initiales+'</div><div style="flex:1;"><div class="chat-sender">'+v.nom+'</div><div class="chat-bubble">'+v.text+'</div></div>'
+        +'<button class="btn-del-msg" title="Supprimer" onclick="supprimerMessage(\''+id+'\')">🗑</button>';
+      msgs.appendChild(div);
+    });
+    if(!any) msgs.innerHTML='<div style="color:var(--muted);text-align:center;padding:20px;font-size:14px;">Aucun message.</div>';
+    msgs.scrollTop=msgs.scrollHeight;
+  }catch(e){msgs.innerHTML='<div style="color:#721c24;font-size:13px;padding:14px;">Erreur: '+(e.code||e.message)+'</div>';}
+}
+
+// ── 📚 Tri des devoirs ────────────────────────────────────────────────────────
+var _devoirsData=[], _triFait={};
+var _triMode='date';
+function triDevoirs(mode, btn){
+  _triMode=mode;
+  document.querySelectorAll('.tri-btn').forEach(function(b){b.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  renderDevoirsList(_devoirsData);
+}
+function renderDevoirsList(items){
+  var list=document.getElementById('devoirs-list');
+  list.innerHTML='';
+  var sorted=items.slice();
+  if(_triMode==='date') sorted.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+  if(_triMode==='matiere') sorted.sort(function(a,b){return (a.matiere||'').localeCompare(b.matiere||'');});
+  if(_triMode==='fait') sorted.sort(function(a,b){var fa=_triFait[a.id]?1:0,fb=_triFait[b.id]?1:0;return fa-fb;});
+  if(sorted.length===0){list.innerHTML='<div style="color:var(--muted);font-size:14px;padding:20px 0;">Aucun devoir pour le moment.</div>';return;}
+  var now=Date.now();
+  sorted.forEach(function(v){
+    var fait=_triFait[v.id]||false;
+    // Urgent si date dans moins de 2 jours
+    var urgent=false;
+    if(v.dateTs) urgent=(v.dateTs-now)<2*24*3600*1000 && !fait;
+    var div=document.createElement('div');
+    div.className='devoir-item'+(fait?' fait':'')+(urgent?' devoir-urgent':'');
+    div.innerHTML=
+      '<div class="devoir-matiere">'+(v.matiere||'')+'</div>'
+      +'<div class="devoir-title">'+(v.titre||v.title||'')+'</div>'
+      +'<div class="devoir-desc">'+(v.desc||'')+'</div>'
+      +'<div class="devoir-date" style="font-size:12px;color:var(--muted);margin-top:6px;">'+(v.date||'')+(urgent?' ⚠️':'')+'</div>';
+    // Bouton "fait" uniquement pour les élèves
+    if(currentUser&&currentUser.role==='eleve'){
+      var btn=document.createElement('div');
+      btn.className='devoir-check'+(fait?' done':'');
+      btn.title=fait?'Marquer comme non fait':'Marquer comme fait';
+      btn.innerHTML=fait?'✓':'';
+      btn.onclick=(function(vid,bdiv,dbtn){return function(){
+        _triFait[vid]=!_triFait[vid];
+        bdiv.classList.toggle('fait',_triFait[vid]);
+        dbtn.classList.toggle('done',_triFait[vid]);
+        dbtn.innerHTML=_triFait[vid]?'✓':'';
+        // Persister dans localStorage (état local par élève)
+        localStorage.setItem('devoirs_fait_'+currentUserId,JSON.stringify(_triFait));
+      };})(v.id,div,btn);
+      div.appendChild(btn);
+    }
+    list.appendChild(div);
+  });
+}
+
+// ── 👨‍👩‍👧 Espace parent ──────────────────────────────────────────────────────────
+async function loadParentDashboard(){
+  if(!currentUser||currentUser.role!=='parent') return;
+  var enfantId=currentUser.enfant_id;
+  var enfant=enfantId?USERS[enfantId]:null;
+  var title=document.getElementById('parent-child-name');
+  if(enfant) title.textContent='Tableau de bord — '+enfant.nom;
+  // Tickets
+  var tickets=enfant?enfant.tickets||0:'-';
+  document.getElementById('parent-tickets').textContent=tickets;
+  // Historique recharges
+  var hist=currentUser.rechargeHistory||[];
+  var histEl=document.getElementById('parent-recharges-list');
+  if(hist.length===0){
+    histEl.innerHTML='<div style="color:var(--muted);font-size:14px;">Aucune recharge enregistrée.</div>';
+  } else {
+    histEl.innerHTML='';
+    hist.slice().reverse().forEach(function(r){
+      var d=document.createElement('div');d.className='recharge-history-item';
+      d.innerHTML='<span>'+new Date(r.ts).toLocaleDateString('fr-FR')+'</span><span style="font-weight:700;color:var(--bleu);">+'+r.nb+' tickets</span><span style="font-size:12px;color:var(--muted);">'+r.mode+'</span>';
+      histEl.appendChild(d);
+    });
+  }
+  // Devoirs de l'enfant
+  if(enfant&&enfant.classe){
+    var maClasse=enfant.classe.replace(/[^a-zA-Z0-9]/g,'_');
+    var devEl=document.getElementById('parent-devoirs-list');
+    try{
+      var snap=await getDocs(query(collection(db,'devoirs'),orderBy('ts','asc')));
+      var items=[];
+      snap.forEach(function(d){var v=d.data();if(!v.classe||v.classe===maClasse)items.push(v);});
+      document.getElementById('parent-devoirs-count').textContent=items.length;
+      document.getElementById('parent-devoirs-faits').textContent='-';
+      devEl.innerHTML='';
+      if(items.length===0){devEl.innerHTML='<div style="color:var(--muted);font-size:14px;">Aucun devoir en cours.</div>';return;}
+      items.forEach(function(v){
+        var div=document.createElement('div');div.className='devoir-item';
+        div.innerHTML='<div class="devoir-matiere">'+(v.matiere||'')+'</div><div class="devoir-title">'+(v.titre||'')+'</div><div class="devoir-date" style="font-size:12px;color:var(--muted);margin-top:4px;">'+(v.date||'')+'</div>';
+        devEl.appendChild(div);
+      });
+    }catch(e){document.getElementById('parent-devoirs-list').innerHTML='<div style="color:#721c24;font-size:13px;">Erreur chargement devoirs.</div>';}
+  } else {
+    document.getElementById('parent-devoirs-count').textContent='?';
+    document.getElementById('parent-devoirs-faits').textContent='?';
+    document.getElementById('parent-devoirs-list').innerHTML='<div style="color:var(--muted);font-size:14px;">Aucun enfant lié ou classe non définie.</div>';
+  }
+}
+
+initApp();
+
+async function doLogin(){
+  var id=document.getElementById('login-id').value.trim().toLowerCase();
+  var pw=document.getElementById('login-pw').value.trim();
+  var err=document.getElementById('login-err');
+  var user=USERS[id];
+  if(!user || !(await checkPassword(user,pw))){err.style.display='block';return;}
+  err.style.display='none';
+  currentUser=user;currentUserId=id;
+  showApp();
+}
+
+function openDirectriceCode(){
+  var box=document.getElementById('directrice-code-box');
+  box.style.display = box.style.display==='block' ? 'none' : 'block';
+}
+
+function validateDirectriceCode(){
+  var code=document.getElementById('directrice-code').value.trim();
+  var directId = code==='14082015' || code==='Admin2015!' ? 'directricef140' : null;
+  if(!directId || !USERS[directId]){showToast('Code directrice invalide');return;}
+  currentUser = USERS[directId];
+  currentUserId = directId;
+  document.getElementById('directrice-code-box').style.display='none';
+  showApp();
+}
+
+document.getElementById('login-pw').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+document.getElementById('login-id').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+
+function doLogout(){
+  stopChatPolling();
+  clearTimeout(_inactivityTimer);
+  clearInterval(_countdownTimer);
+  document.getElementById('inactivity-warning').style.display='none';
+  currentUser=null;currentUserId=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-id').value='';
+  document.getElementById('login-pw').value='';
+}
+
+var SIDEBAR_CONFIG={
+  directrice:[{id:'accueil',l:'🏠 Accueil'},{id:'admin',l:'⚙️ Administration'},{id:'devoirs',l:'📚 Devoirs'},{id:'notes',l:'📊 Notes'},{id:'classe',l:'👥 Ma classe'},{id:'messagerie',l:'💬 Messagerie'},{id:'historique-absences',l:'📋 Absences'},{id:'photos',l:'📷 Photos'},{id:'gar',l:'🖥️ GAR'},{id:'prof',l:'📈 Tableau de bord'},{id:'carte',l:'🎫 Carte scolaire'}],
+  prof:[{id:'accueil',l:'🏠 Accueil'},{id:'prof',l:'📈 Tableau de bord'},{id:'devoirs',l:'📚 Devoirs'},{id:'notes',l:'📊 Notes'},{id:'classe',l:'👥 Ma classe'},{id:'messagerie',l:'💬 Messagerie'},{id:'historique-absences',l:'📋 Absences'},{id:'chat',l:'💬 Chat classe'},{id:'photos',l:'📷 Photos'},{id:'gar',l:'🖥️ GAR'}],
+  eleve:[{id:'accueil',l:'🏠 Accueil'},{id:'carte',l:'🎫 Ma carte'},{id:'devoirs',l:'📚 Mes devoirs'},{id:'notes',l:'📊 Mes notes'},{id:'classe',l:'👥 Ma classe'},{id:'chat',l:'💬 Chat classe'},{id:'photos',l:'📷 Photos'},{id:'gar',l:'🖥️ GAR'},{id:'jeux',l:'🎮 Jeux'}],
+  parent:[{id:'accueil',l:'🏠 Accueil'},{id:'parent',l:'👨‍👩‍👧 Mon espace'},{id:'carte',l:'🎫 Carte scolaire'},{id:'absences',l:'🏥 Absences & RDV'},{id:'messagerie',l:'💬 Messagerie'},{id:'photos',l:'📷 Photos'}],
+  benevole:[{id:'accueil',l:'🏠 Accueil'},{id:'scanner',l:'📷 Scanner de cartes'}]
+};
+
+var ROLE_LABELS={directrice:'Directrice',prof:'Professeure',eleve:'Eleve',parent:'Parent',benevole:'Benevole AIPEF'};
+
+function showApp(){
+  document.getElementById('login-screen').style.display='none';
+  var app=document.getElementById('app');
+  app.style.display='flex';
+  document.getElementById('topbar-name').textContent=currentUser.nom;
+  document.getElementById('topbar-avatar').textContent=currentUser.initiales;
+  document.getElementById('topbar-role').textContent=ROLE_LABELS[currentUser.role]||currentUser.role;
+  if(currentUser.role==='directrice'){
+    var az=document.getElementById('topbar-alarm-zone');
+    az.style.display='flex';az.style.gap='8px';
+  }
+  buildSidebar();
+  if(currentUser.role==='directrice') renderAdminAccounts();
+  updateCarteDisplay();initJeu();generateQR();
+  startInactivityTimer();
+  // Modale changement MDP à la 1ère connexion
+  if(currentUser.needsPasswordChange) {
+    setTimeout(function(){
+      document.getElementById('modal-change-pw').classList.add('open');
+    }, 500);
+  }
+}
+
+function buildSidebar(){
+  var sidebar=document.getElementById('sidebar');
+  var items=SIDEBAR_CONFIG[currentUser.role]||[];
+  var html='<div class="sidebar-section">Menu</div>';
+  items.forEach(function(item){
+    html += '<div class="sidebar-item" id="nav-'+item.id+'" onclick="showPage(\''+item.id+'\');closeMobileSidebar();" role="button" tabindex="0" aria-label="'+item.l+'">'+item.l+'</div>';
+  });
+  sidebar.innerHTML=html;
+  var isProf=currentUser.role==='prof'||currentUser.role==='directrice';
+  if(isProf){
+    ['actu-form-zone','devoirs-add-zone','photo-add-zone','gar-add-zone','notes-add-zone'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='block';});
+  }
+  if(items.length) showPage(items[0].id);
+}
+
+// ── 4. Mobile sidebar ────────────────────────────────────────────────────────
+function toggleMobileSidebar(){
+  var sb=document.getElementById('sidebar');
+  var ov=document.getElementById('sidebar-overlay');
+  var open=sb.classList.contains('mobile-open');
+  if(open){closeMobileSidebar();}else{sb.classList.add('mobile-open');ov.classList.add('open');}
+}
+function closeMobileSidebar(){
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+window.toggleMobileSidebar=toggleMobileSidebar;
+window.closeMobileSidebar=closeMobileSidebar;
+
+function renderClasse(){
+  var user=currentUser;
+  var maClasse=user.classe||(user.role==='prof'?user.classe:null);
+  var grid=document.getElementById('classe-grid');
+  var title=document.getElementById('classe-title');
+  if(!maClasse){
+    grid.innerHTML='<div style="color:var(--muted);font-size:14px;grid-column:1/-1;">Aucune classe associée à ce compte.</div>';
+    return;
+  }
+  title.textContent='Ma classe - '+maClasse;
+  var membres=Object.entries(USERS).filter(function(e){
+    return (e[1].classe===maClasse && (e[1].role==='eleve'||e[1].role==='prof'));
+  });
+  if(membres.length===0){
+    grid.innerHTML='<div style="color:var(--muted);font-size:14px;grid-column:1/-1;">Aucun élève trouvé dans la classe '+maClasse+'.</div>';
+    return;
+  }
+  var colors=['#1a3a6b','#9b59b6','#27ae60','#e67e22','#e74c3c','#1abc9c','#8e44ad','#2980b9','#c0392b','#16a085'];
+  grid.innerHTML='';
+  membres.forEach(function(e,i){
+    var id=e[0],u=e[1];
+    var color=u.role==='prof'?'var(--or)':colors[i%colors.length];
+    var textColor=u.role==='prof'?'#1a2640':'white';
+    var role=u.role==='prof'?'Professeure':'Eleve';
+    var div=document.createElement('div');
+    div.className='classe-item';
+    div.innerHTML='<div class="classe-avatar" style="background:'+color+';color:'+textColor+';">'+u.initiales+'</div><div class="classe-name">'+u.nom+'</div><div class="classe-role">'+role+'</div>';
+    grid.appendChild(div);
+  });
+}
+
+function renderAbsenceSelect(){
+  var sel=document.getElementById('abs-eleve');
+  if(!sel) return;
+  sel.innerHTML='<option value="">-- Sélectionner --</option>';
+  var maClasse=currentUser.classe;
+  Object.entries(USERS).forEach(function(e){
+    if(e[1].role==='eleve' && (!maClasse || e[1].classe===maClasse)){
+      var opt=document.createElement('option');
+      opt.value=e[0];
+      opt.textContent=e[1].nom+(e[1].classe?' - '+e[1].classe:'');
+      sel.appendChild(opt);
+    }
+  });
+}
+
+function renderProfStats(){
+  var maClasse=currentUser.classe;
+  var eleves=Object.values(USERS).filter(function(u){return u.role==='eleve'&&(!maClasse||u.classe===maClasse);});
+  document.getElementById('stat-eleves').textContent=eleves.length;
+  document.getElementById('stat-presents').textContent='-';
+  document.getElementById('stat-absents').textContent='-';
+  document.getElementById('stat-rdv').textContent='-';
+}
+
+async function loadDevoirs(){
+  var maClasse=(currentUser.classe||'global').replace(/[^a-zA-Z0-9]/g,'_');
+  var list=document.getElementById('devoirs-list');
+  if(list) list.innerHTML='<div style="color:var(--muted);font-size:14px;padding:10px;">Chargement...</div>';
+  // Charger états "fait" depuis localStorage
+  try{var saved=localStorage.getItem('devoirs_fait_'+currentUserId);if(saved)_triFait=JSON.parse(saved);}catch(e){}
+  try {
+    var snap=await getDocs(query(collection(db,'devoirs'),orderBy('ts','asc')));
+    _devoirsData=[];
+    snap.forEach(function(d){
+      var v=d.data();
+      if(!v.classe || v.classe===maClasse || v.classe==='global'){
+        _devoirsData.push(Object.assign({id:d.id},v));
+      }
+    });
+    renderDevoirsList(_devoirsData);
+  } catch(e){
+    console.error('Erreur chargement devoirs:',e.code, e.message);
+    if(list) list.innerHTML='<div style="color:#721c24;background:#f8d7da;padding:14px;border-radius:8px;font-size:13px;">Erreur: '+(e.code||e.message)+'<br>Vérifiez les règles Firestore.</div>';
+  }
+}
+
+async function loadChat(){
+  var maClasse=(currentUser.classe||'global').replace(/[^a-zA-Z0-9]/g,'_');
+  var msgs=document.getElementById('chat-messages');
+  msgs.innerHTML='<div style="color:var(--muted);text-align:center;padding:20px;">Chargement...</div>';
+  try {
+    var snap=await getDocs(query(collection(db,'chat'),orderBy('ts','asc')));
+    msgs.innerHTML='';
+    var items=[];
+    snap.forEach(function(d){
+      var v=d.data();
+      if(!v.classe || v.classe===maClasse || v.classe==='global') items.push(v);
+    });
+    if(items.length===0){msgs.innerHTML='<div id="chat-empty" style="color:var(--muted);font-size:14px;text-align:center;padding:30px;">Aucun message pour l\'instant. Soyez le premier à écrire !</div>';return;}
+    items.forEach(function(v){appendChatMsg(v);});
+    msgs.scrollTop=msgs.scrollHeight;
+  } catch(e){
+    console.error('Erreur chargement chat:',e.code, e.message);
+    msgs.innerHTML='<div style="color:#721c24;background:#f8d7da;padding:14px;border-radius:8px;font-size:13px;text-align:center;">Erreur: '+(e.code||e.message)+'<br>Vérifiez les règles Firestore.</div>';
+  }
+}
+
+function appendChatMsg(v){
+  var msgs=document.getElementById('chat-messages');
+  var empty=document.getElementById('chat-empty');
+  if(empty) empty.remove();
+  var isMoi=v.userId===currentUserId;
+  var div=document.createElement('div');
+  div.className='chat-msg'+(isMoi?' moi':'');
+  div.innerHTML='<div class="chat-avatar-sm" style="background:'+(isMoi?'var(--bleu)':'#6b7a99')+';">'+v.initiales+'</div><div><div class="chat-sender">'+v.nom+'</div><div class="chat-bubble">'+v.text+'</div></div>';
+  msgs.appendChild(div);
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.sidebar-item').forEach(function(s){s.classList.remove('active');});
+  var pg=document.getElementById('page-'+id); if(pg) pg.classList.add('active');
+  var nav=document.getElementById('nav-'+id); if(nav) nav.classList.add('active');
+  if(id==='classe') renderClasse();
+  if(id==='chat'){loadChat();startChatPolling();}
+  if(id==='devoirs') loadDevoirs();
+  if(id==='absences') renderAbsenceSelect();
+  if(id==='prof'){renderProfStats();loadDevoirs();loadChatProf();}
+  if(id==='parent') loadParentDashboard();
+  if(id==='messagerie') loadMessagerie();
+  if(id==='notes') loadNotes();
+  if(id==='historique-absences') loadAbsenceHistory();
+  if(id==='accueil') renderDashboard();
+  if(id!=='chat') stopChatPolling();
+}
+
+function updateCarteDisplay(){
+  if(!currentUser) return;
+  var nom=currentUser.nom;
+  var classe=currentUser.classe || (currentUser.enfant?'Parent de '+currentUser.enfant:'-');
+  var tickets=currentUser.tickets;
+  var initiales=currentUser.initiales;
+  if(currentUser.role==='parent' && currentUser.enfant_id){
+    var enfant=USERS[currentUser.enfant_id];
+    if(enfant){nom=enfant.nom+' (enfant)';classe=enfant.classe; tickets=enfant.tickets; initiales=enfant.initiales;}
+  }
+  if(tickets===undefined) tickets=0;
+  document.getElementById('carte-avatar-img').textContent=initiales;
+  document.getElementById('carte-nom').textContent=nom;
+  document.getElementById('carte-class').textContent=classe;
+  document.getElementById('carte-id-display').textContent='#'+currentUserId;
+  document.getElementById('carte-tickets').textContent=tickets;
+  document.getElementById('carte-valeur').textContent=tickets;
+}
+
+function selectRecharge(n){
+  selectedRecharge=n;
+  document.getElementById('recharge-selected').style.display='block';
+  document.getElementById('recharge-recap').textContent=n+' tickets - '+n+' euros via '+(selectedPay==='cb'?'carte bancaire':'especes');
+}
+
+function selectPay(m){
+  selectedPay=m;
+  document.getElementById('pay-cb').classList.toggle('selected',m==='cb');
+  document.getElementById('pay-esp').classList.toggle('selected',m==='especes');
+  if(selectedRecharge>0) selectRecharge(selectedRecharge);
+}
+
+function doRecharge(){
+  if(selectedRecharge<=0) return;
+  var uid=currentUser.role==='parent'?currentUser.enfant_id:currentUserId;
+  if(uid && USERS[uid] && USERS[uid].tickets!==undefined) USERS[uid].tickets=(USERS[uid].tickets||0)+selectedRecharge;
+  else if(currentUser.tickets===undefined) currentUser.tickets=selectedRecharge;
+  else currentUser.tickets+=selectedRecharge;
+  // Enregistrer historique dans le compte parent
+  if(currentUser.role==='parent'){
+    if(!currentUser.rechargeHistory) currentUser.rechargeHistory=[];
+    currentUser.rechargeHistory.push({nb:selectedRecharge,mode:selectedPay,ts:Date.now()});
+    saveUserToFirebase(currentUserId, currentUser);
+  }
+  updateCarteDisplay();generateQR();
+  var uid2=currentUser.role==='parent'?currentUser.enfant_id:currentUserId;
+  if(uid2 && USERS[uid2]) saveUserToFirebase(uid2, USERS[uid2]);
+  else saveUserToFirebase(currentUserId, currentUser);
+  showToast(selectedRecharge+' tickets ajoutes ! ('+selectedPay+')');
+  document.getElementById('recharge-selected').style.display='none';
+  selectedRecharge=0;
+}
+
+function generateQR(){
+  var c=document.getElementById('qr-canvas'); if(!c) return;
+  var ctx=c.getContext('2d'); ctx.fillStyle='white'; ctx.fillRect(0,0,80,80);
+  ctx.fillStyle='#1a3a6b';
+  var cells=8, sz=10;
+  var seed=currentUserId||'x';
+  for(var i=0;i<cells;i++){
+    for(var j=0;j<cells;j++){
+      var isCorner=(i<3&&j<3)||(i<3&&j>4)||(i>4&&j<3);
+      var h=((i*7+j*13+(seed.charCodeAt(0)||0))%3)===0;
+      if(isCorner||h) ctx.fillRect(j*sz+1,i*sz+1,sz-2,sz-2);
+    }
+  }
+  ctx.strokeStyle='#1a3a6b'; ctx.lineWidth=2;
+  ctx.strokeRect(1,1,29,29); ctx.strokeRect(51,1,28,29); ctx.strokeRect(1,51,29,28);
+}
+
+function scanLookup(){
+  var val=document.getElementById('scan-input').value.trim().toLowerCase();
+  var res=document.getElementById('scan-result');
+  if(val.length<4){res.style.display='none';return;}
+  var user=USERS[val];
+  if(!user){res.style.display='block';res.innerHTML='<div style="background:#f8d7da;padding:14px;border-radius:10px;color:#721c24;">Carte introuvable : '+val+'</div>';return;}
+  if(user.role!=='eleve'){res.style.display='block';res.innerHTML='<div style="background:#fff3cd;padding:14px;border-radius:10px;color:#856404;">Ce compte n est pas un eleve.</div>';return;}
+  res.style.display='block';
+    res.innerHTML='<div style="background:#d4edda;border-radius:12px;padding:20px;"><div style="font-size:16px;font-weight:700;color:#155724;margin-bottom:8px;">Carte trouvee : '+user.nom+'</div><div style="font-size:14px;color:#155724;margin-bottom:16px;">Classe : '+user.classe+' &middot; Tickets : <b id="scan-tickets-'+val+'">'+(user.tickets||0)+'</b></div><div style="display:flex;gap:10px;align-items:center;"><input type="number" id="scan-nb-'+val+'" min="1" max="'+(user.tickets||0)+'" value="1" style="width:80px;padding:8px;border:1.5px solid #155724;border-radius:8px;font-size:16px;text-align:center;"><span style="font-size:14px;">ticket(s) a retirer</span><button onclick="retirerTickets(\''+val+'\')" style="padding:10px 20px;background:#155724;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Retirer</button></div></div>';
+  document.getElementById('scan-tickets-'+val).textContent=user.tickets||0;
+  saveUserToFirebase(val, user);
+  showToast('Carte trouvée : '+user.nom+' — '+((user.tickets||0))+' ticket(s) restant(s)');
+}
+
+async function retirerTickets(uid){
+  var nb=parseInt(document.getElementById('scan-nb-'+uid).value)||1;
+  var user=USERS[uid];
+  if(!user) return;
+  if((user.tickets||0)<nb){showToast('Pas assez de tickets !');return;}
+  user.tickets=(user.tickets||0)-nb;
+  document.getElementById('scan-tickets-'+uid).textContent=user.tickets;
+  await saveUserToFirebase(uid, user);
+  showToast(nb+' ticket(s) retires pour '+user.nom+' — Reste : '+user.tickets);
+}
+
+function addActu(){
+  var title=document.getElementById('new-actu-title').value.trim();
+  var body=document.getElementById('new-actu-body').value.trim();
+  var cat=document.getElementById('new-actu-cat').value;
+  if(!title) return;
+  var catM={kermesse:['tag-kermesse','Kermesse'],info:['tag-info','Information'],secu:['tag-secu','Securite']};
+  var parts=catM[cat];
+  var d=document.createElement('div'); d.className='actu-item';
+  d.innerHTML='<span class="actu-tag '+parts[0]+'">'+parts[1]+'</span><div class="actu-date">Aujourd hui</div><div class="actu-title">'+title+'</div><div class="actu-body">'+body+'</div>';
+  document.getElementById('actu-list').prepend(d);
+  document.getElementById('new-actu-title').value='';document.getElementById('new-actu-body').value='';
+  showToast('Actualite publiee !');
+}
+
+async function addDevoir(){
+  var mat=document.getElementById('new-dev-mat').value.trim();
+  var titre=document.getElementById('new-dev-title').value.trim();
+  var desc=document.getElementById('new-dev-desc').value.trim();
+  var date=document.getElementById('new-dev-date').value;
+  if(!titre){showToast('Le titre est obligatoire');return;}
+  var maClasse=(currentUser.classe||'global').replace(/[^a-zA-Z0-9]/g,'_');
+  var devoir={matiere:mat||'Divers',titre:titre,desc:desc,date:date?'A rendre le '+date:'',ts:Date.now(),auteur:currentUser.nom,classe:maClasse};
+  try{
+    await addDoc(collection(db,'devoirs'),devoir);
+    document.getElementById('new-dev-mat').value='';
+    document.getElementById('new-dev-title').value='';
+    document.getElementById('new-dev-desc').value='';
+    document.getElementById('new-dev-date').value='';
+    showToast('Devoir ajouté !');
+    loadDevoirs();
+  }catch(e){
+    console.error('Erreur ajout devoir:',e.code,e.message);
+    showToast('Erreur: '+(e.code||e.message));
+  }
+}
+
+var BAD_WORDS=['idiot','nul','con','merde','bete','cretin','abruti','imbecile','stupide'];
+function filterBadWords(text){
+  var f=text,found=false;
+  BAD_WORDS.forEach(function(w){
+    var re=new RegExp(w,'gi');
+    if(re.test(f)){found=true;f=f.replace(re,'***');}
+  });
+  return {filtered:f,found:found};
+}
+
+async function sendChat(){
+  var inp=document.getElementById('chat-input');
+  var text=inp.value.trim(); if(!text) return; inp.value='';
+  var r=filterBadWords(text);
+  if(r.found){showToast('Message filtré par la modération');return;}
+  var maClasse=(currentUser.classe||'global').replace(/[^a-zA-Z0-9]/g,'_');
+  var msg={text:r.filtered,nom:currentUser.nom,initiales:currentUser.initiales,userId:currentUserId,ts:Date.now(),classe:maClasse};
+  try{
+    await addDoc(collection(db,'chat'),msg);
+    appendChatMsg(msg);
+    var msgs=document.getElementById('chat-messages');
+    msgs.scrollTop=msgs.scrollHeight;
+  }catch(e){
+    console.error('Erreur envoi chat:',e.code,e.message);
+    showToast('Erreur envoi: '+(e.code||e.message));
+  }
+}
+document.getElementById('chat-input').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat();});
+
+// ── 12. Absence améliorée (stockage + historique) ─────────────────────────────
+var _absences = [];
+try { _absences = JSON.parse(localStorage.getItem('absences_v1')||'[]'); } catch(e){}
+
+function signalerAbsence(){
+  var eleveId=document.getElementById('abs-eleve').value;
+  var d=document.getElementById('abs-debut').value;
+  var f=document.getElementById('abs-fin').value||d;
+  var motif=document.getElementById('abs-motif').value;
+  var info=document.getElementById('abs-info').value;
+  if(!eleveId||!d){showToast('Veuillez renseigner l élève et la date de début');return;}
+  var eleve=USERS[eleveId];
+  var absence={id:Date.now(),eleveId:eleveId,eleveNom:eleve?eleve.nom:eleveId,debut:d,fin:f,motif:motif,info:info,ts:Date.now(),statut:'attente',signalerPar:currentUser.nom};
+  _absences.push(absence);
+  try{localStorage.setItem('absences_v1',JSON.stringify(_absences));}catch(e){}
+  showToast('Absence signalée pour '+(eleve?eleve.nom:eleveId)+' — Motif: '+motif);
+  document.getElementById('abs-debut').value='';
+  document.getElementById('abs-fin').value='';
+  document.getElementById('abs-info').value='';
+}
+
+function loadAbsenceHistory(){
+  var maClasse=currentUser.classe;
+  var isAdmin=currentUser.role==='directrice'||currentUser.role==='prof';
+  var absences=_absences.filter(function(a){
+    if(currentUser.role==='parent') return a.eleveId===currentUser.enfant_id;
+    if(isAdmin&&maClasse) return USERS[a.eleveId]&&USERS[a.eleveId].classe===maClasse;
+    return true;
+  });
+  // Populate filter
+  var filterSel=document.getElementById('absence-filter-eleve');
+  if(filterSel&&isAdmin){
+    var names={};absences.forEach(function(a){names[a.eleveId]=a.eleveNom;});
+    var cur=filterSel.value;
+    filterSel.innerHTML='<option value="">Tous les élèves</option>';
+    Object.entries(names).forEach(function(e){
+      var o=document.createElement('option');o.value=e[0];o.textContent=e[1];if(e[0]===cur)o.selected=true;
+      filterSel.appendChild(o);
+    });
+  }
+  renderAbsenceHistory();
+}
+
+function renderAbsenceHistory(){
+  var filterEleve=document.getElementById('absence-filter-eleve')?document.getElementById('absence-filter-eleve').value:'';
+  var filterStatut=document.getElementById('absence-filter-statut')?document.getElementById('absence-filter-statut').value:'';
+  var absences=_absences.filter(function(a){
+    if(currentUser.role==='parent'&&a.eleveId!==currentUser.enfant_id) return false;
+    if(filterEleve&&a.eleveId!==filterEleve) return false;
+    if(filterStatut&&a.statut!==filterStatut) return false;
+    return true;
+  }).slice().reverse();
+  var el=document.getElementById('absence-history-list');
+  if(!el) return;
+  if(absences.length===0){el.innerHTML='<div style="color:var(--muted);font-size:14px;padding:20px;text-align:center;">Aucune absence correspondante.</div>';return;}
+  el.innerHTML='';
+  var motifCls={Maladie:'maladie','Rendez-vous medical':'medical','Raison familiale':'famille',Autre:'autre'};
+  absences.forEach(function(a){
+    var div=document.createElement('div');div.className='absence-history-item';
+    var dateStr=a.debut+(a.fin&&a.fin!==a.debut?' → '+a.fin:'');
+    var cls=motifCls[a.motif]||'autre';
+    var statutHtml='<span class="absence-status '+a.statut+'">'+( a.statut==='validee'?'✅ Validée':'⏳ En attente')+'</span>';
+    var validateBtn=(currentUser.role==='directrice'||currentUser.role==='prof')&&a.statut==='attente'
+      ?'<button class="btn-sm btn-accept" style="margin-left:8px;" onclick="validerAbsence('+a.id+')" aria-label="Valider cette absence">Valider</button>':'';
+    div.innerHTML='<div style="flex:1;"><div style="font-weight:700;font-size:14px;">'+a.eleveNom+'</div><div style="font-size:13px;color:var(--muted);margin-top:2px;">'+dateStr+'</div><div style="font-size:12px;color:var(--muted);">'+(a.info||'')+'</div></div><span class="absence-badge '+cls+'">'+a.motif+'</span>'+statutHtml+validateBtn;
+    el.appendChild(div);
+  });
+}
+window.renderAbsenceHistory=renderAbsenceHistory;
+
+function validerAbsence(id){
+  var abs=_absences.find(function(a){return a.id===id;});
+  if(abs){abs.statut='validee';try{localStorage.setItem('absences_v1',JSON.stringify(_absences));}catch(e){}}
+  renderAbsenceHistory();
+  showToast('Absence validée.');
+}
+window.validerAbsence=validerAbsence;
+
+// ── 5. Tableau de bord personnalisé ──────────────────────────────────────────
+async function renderDashboard(){
+  var zone=document.getElementById('dashboard-widgets');
+  var content=document.getElementById('dashboard-content');
+  if(!zone||!content||!currentUser) return;
+  zone.style.display='block';
+  var role=currentUser.role;
+  var html='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:4px;">';
+  if(role==='eleve'||role==='parent'){
+    var uid=role==='parent'?currentUser.enfant_id:currentUserId;
+    var u=USERS[uid]||currentUser;
+    var tickets=u.tickets||0;
+    html+='<div class="stat-mini" style="background:var(--bleu);cursor:pointer;" onclick="showPage(\'carte\')" tabindex="0" role="button" aria-label="Voir la carte scolaire">'+
+      '<div class="n">'+tickets+'</div><div class="l">🎫 Tickets cantine</div></div>';
+    // Devoirs urgents
+    var urgent=_devoirsData.filter(function(d){return !_triFait[d.id]&&d.dateTs&&(d.dateTs-Date.now())<2*24*3600*1000;}).length;
+    html+='<div class="stat-mini" style="background:'+(urgent>0?'var(--rouge)':'var(--vert)')+';" >'+
+      '<div class="n">'+urgent+'</div><div class="l">⚠️ Devoirs urgents</div></div>';
+  }
+  if(role==='prof'||role==='directrice'){
+    var eleves=Object.values(USERS).filter(function(u){return u.role==='eleve';});
+    html+='<div class="stat-mini"><div class="n">'+eleves.length+'</div><div class="l">👥 Élèves</div></div>';
+    var rdvPendants=0;
+    html+='<div class="stat-mini" style="background:var(--or);color:#1a2640;"><div class="n">'+rdvPendants+'</div><div class="l">📅 RDV en attente</div></div>';
+    var absAtt=_absences.filter(function(a){return a.statut==='attente';}).length;
+    html+='<div class="stat-mini" style="background:'+(absAtt>0?'var(--rouge)':'var(--vert)')+'"><div class="n">'+absAtt+'</div><div class="l">🏥 Absences à valider</div></div>';
+  }
+  if(role==='parent'){
+    var absEnfant=_absences.filter(function(a){return a.eleveId===currentUser.enfant_id;}).length;
+    html+='<div class="stat-mini" style="background:#6c757d;"><div class="n">'+absEnfant+'</div><div class="l">🏥 Absences signalées</div></div>';
+  }
+  html+='</div>';
+  content.innerHTML=html;
+}
+
+// ── 9. Messagerie privée ─────────────────────────────────────────────────────
+var _mpThreads=[];
+var _mpCurrentThread=null;
+try{_mpThreads=JSON.parse(localStorage.getItem('mp_threads_v1')||'[]');}catch(e){}
+
+function loadMessagerie(){
+  var isProf=currentUser.role==='prof'||currentUser.role==='directrice';
+  var isParent=currentUser.role==='parent';
+  if(!isProf&&!isParent){
+    document.getElementById('mp-threads-list').innerHTML='<div style="color:var(--muted);font-size:14px;padding:20px;text-align:center;">La messagerie est réservée aux parents et à la professeure.</div>';
+    return;
+  }
+  // Bouton nouvelle conversation
+  var startZone=document.getElementById('mp-start-btn-zone');
+  if(startZone){
+    if(isProf){
+      startZone.innerHTML='<button class="btn-primary" style="font-size:13px;" onclick="showMPNewForm()" aria-label="Nouvelle conversation">+ Nouveau message</button>';
+    } else if(isParent){
+      startZone.innerHTML='<button class="btn-primary" style="font-size:13px;" onclick="startMPParent()" aria-label="Écrire à la professeure">✉️ Écrire à la professeure</button>';
+    }
+  }
+  // Populate destinataire (prof → parents)
+  if(isProf){
+    var sel=document.getElementById('mp-dest');
+    if(sel){
+      sel.innerHTML='<option value="">-- Choisir --</option>';
+      Object.entries(USERS).forEach(function(e){
+        if(e[1].role==='parent'){var o=document.createElement('option');o.value=e[0];o.textContent=e[1].nom;sel.appendChild(o);}
+      });
+    }
+  }
+  renderMPList();
+}
+
+function renderMPList(){
+  var list=document.getElementById('mp-threads-list');
+  var mine=_mpThreads.filter(function(t){return t.participants.indexOf(currentUserId)!==-1;});
+  if(mine.length===0){list.innerHTML='<div style="color:var(--muted);font-size:14px;padding:20px;text-align:center;">Aucune conversation pour l\'instant.</div>';return;}
+  list.innerHTML='';
+  mine.slice().reverse().forEach(function(t){
+    var other=t.participants.find(function(p){return p!==currentUserId;});
+    var otherU=USERS[other]||{nom:other};
+    var lastMsg=t.messages[t.messages.length-1];
+    var unread=t.messages.filter(function(m){return m.from!==currentUserId&&!m.read;}).length;
+    var div=document.createElement('div');div.className='mp-thread';
+    div.setAttribute('role','button');div.setAttribute('tabindex','0');div.setAttribute('aria-label','Conversation avec '+otherU.nom);
+    div.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;"><div class="mp-thread-name">'+otherU.nom+(unread?'<span class="mp-unread">'+unread+'</span>':'')+'</div><div class="mp-thread-date">'+(lastMsg?new Date(lastMsg.ts).toLocaleDateString('fr-FR'):'')+'</div></div><div class="mp-thread-preview">'+(lastMsg?lastMsg.text:'Nouvelle conversation')+'</div>';
+    div.onclick=function(){openMPThread(t.id);};
+    div.onkeydown=function(e){if(e.key==='Enter')openMPThread(t.id);};
+    list.appendChild(div);
+  });
+}
+
+function showMPList(){
+  document.getElementById('mp-liste-view').style.display='block';
+  document.getElementById('mp-conv-view').style.display='none';
+  _mpCurrentThread=null;
+}
+
+function showMPNewForm(){
+  document.getElementById('mp-new-zone').style.display='block';
+}
+
+function startMPParent(){
+  // Parent écrit directement à la prof de la classe
+  var profId=null;
+  Object.entries(USERS).forEach(function(e){if(e[1].role==='prof'&&e[1].classe===USERS[currentUser.enfant_id]?.classe) profId=e[0];});
+  if(!profId) Object.entries(USERS).forEach(function(e){if(e[1].role==='prof') profId=e[0];});
+  if(!profId){showToast('Aucun professeur trouvé');return;}
+  // Chercher thread existant
+  var existing=_mpThreads.find(function(t){return t.participants.indexOf(currentUserId)!==-1&&t.participants.indexOf(profId)!==-1;});
+  if(existing){openMPThread(existing.id);}
+  else{
+    var newT={id:Date.now(),participants:[currentUserId,profId],messages:[]};
+    _mpThreads.push(newT);
+    saveMPThreads();
+    openMPThread(newT.id);
+  }
+}
+
+function envoyerMP(){
+  var destId=document.getElementById('mp-dest').value;
+  var text=document.getElementById('mp-new-msg').value.trim();
+  if(!destId||!text){showToast('Choisissez un destinataire et écrivez un message');return;}
+  var existing=_mpThreads.find(function(t){return t.participants.indexOf(currentUserId)!==-1&&t.participants.indexOf(destId)!==-1;});
+  var thread;
+  if(existing){thread=existing;}
+  else{thread={id:Date.now(),participants:[currentUserId,destId],messages:[]};_mpThreads.push(thread);}
+  thread.messages.push({from:currentUserId,fromNom:currentUser.nom,text:text,ts:Date.now(),read:false});
+  saveMPThreads();
+  document.getElementById('mp-new-zone').style.display='none';
+  document.getElementById('mp-new-msg').value='';
+  showToast('Message envoyé !');
+  openMPThread(thread.id);
+}
+window.envoyerMP=envoyerMP;
+
+function openMPThread(id){
+  var thread=_mpThreads.find(function(t){return t.id===id;});
+  if(!thread) return;
+  _mpCurrentThread=thread;
+  // Marquer comme lu
+  thread.messages.forEach(function(m){if(m.from!==currentUserId) m.read=true;});
+  saveMPThreads();
+  var other=thread.participants.find(function(p){return p!==currentUserId;});
+  var otherU=USERS[other]||{nom:other};
+  document.getElementById('mp-conv-title').textContent='Conversation avec '+otherU.nom;
+  document.getElementById('mp-liste-view').style.display='none';
+  document.getElementById('mp-conv-view').style.display='block';
+  var msgs=document.getElementById('mp-messages');
+  msgs.innerHTML='';
+  thread.messages.forEach(function(m){
+    var isMoi=m.from===currentUserId;
+    var div=document.createElement('div');div.className='chat-msg'+(isMoi?' moi':'');
+    var ini=(USERS[m.from]||{initiales:'?'}).initiales||'?';
+    div.innerHTML='<div class="chat-avatar-sm" style="background:'+(isMoi?'var(--bleu)':'#6b7a99')+';">'+ini+'</div><div><div class="chat-sender">'+m.fromNom+'</div><div class="chat-bubble">'+m.text+'</div></div>';
+    msgs.appendChild(div);
+  });
+  msgs.scrollTop=msgs.scrollHeight;
+  document.getElementById('mp-reply-input').focus();
+}
+
+function repondreMP(){
+  if(!_mpCurrentThread) return;
+  var inp=document.getElementById('mp-reply-input');
+  var text=inp.value.trim(); if(!text) return;
+  _mpCurrentThread.messages.push({from:currentUserId,fromNom:currentUser.nom,text:text,ts:Date.now(),read:false});
+  saveMPThreads();
+  inp.value='';
+  openMPThread(_mpCurrentThread.id);
+}
+window.repondreMP=repondreMP;
+
+function saveMPThreads(){
+  try{localStorage.setItem('mp_threads_v1',JSON.stringify(_mpThreads));}catch(e){}
+}
+
+// ── 10. Carnet de notes ───────────────────────────────────────────────────────
+var _notes=[];
+var _currentTrimestre=1;
+try{_notes=JSON.parse(localStorage.getItem('notes_v1')||'[]');}catch(e){}
+
+function selectTrimestre(btn,t){
+  document.querySelectorAll('#page-notes .tri-btn').forEach(function(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');});
+  btn.classList.add('active');btn.setAttribute('aria-pressed','true');
+  _currentTrimestre=t;
+  renderNotes();
+}
+window.selectTrimestre=selectTrimestre;
+
+function loadNotes(){
+  var isProf=currentUser.role==='prof'||currentUser.role==='directrice';
+  if(isProf){
+    var noteZone=document.getElementById('notes-add-zone');
+    if(noteZone) noteZone.style.display='block';
+    var sel=document.getElementById('note-eleve');
+    if(sel){
+      sel.innerHTML='<option value="">-- Élève --</option>';
+      Object.entries(USERS).forEach(function(e){
+        if(e[1].role==='eleve'){var o=document.createElement('option');o.value=e[0];o.textContent=e[1].nom;sel.appendChild(o);}
+      });
+    }
+  }
+  renderNotes();
+}
+
+function renderNotes(){
+  var el=document.getElementById('notes-content');if(!el)return;
+  // Pour un élève → ses notes. Pour prof → toutes les notes de la classe
+  var isEleve=currentUser.role==='eleve';
+  var isParent=currentUser.role==='parent';
+  var targetId=isEleve?currentUserId:(isParent?currentUser.enfant_id:null);
+  var myNotes=_notes.filter(function(n){
+    if(n.trimestre!==_currentTrimestre) return false;
+    if(targetId) return n.eleveId===targetId;
+    // Prof : filtrer par classe
+    if(currentUser.classe) return USERS[n.eleveId]&&USERS[n.eleveId].classe===currentUser.classe;
+    return true;
+  });
+  if(myNotes.length===0){el.innerHTML='<div style="color:var(--muted);font-size:14px;padding:20px;text-align:center;">Aucune note pour ce trimestre.</div>';return;}
+  // Grouper par matière
+  var byMat={};
+  myNotes.forEach(function(n){if(!byMat[n.matiere])byMat[n.matiere]=[];byMat[n.matiere].push(n);});
+  el.innerHTML='';
+  Object.entries(byMat).forEach(function(entry){
+    var mat=entry[0],notes=entry[1];
+    var moy=notes.reduce(function(s,n){return s+n.val;},0)/notes.length;
+    var moyColor=moy<10?'mauvaise':moy<14?'moyenne':'bonne';
+    var div=document.createElement('div');div.className='notes-matiere';
+    var rows=notes.map(function(n){
+      var eN=isEleve||isParent?'':(USERS[n.eleveId]?'<span style="font-size:12px;color:var(--muted);">'+USERS[n.eleveId].nom+'</span> — ':'');
+      var cls=n.val<10?'mauvaise':n.val<14?'moyenne':'bonne';
+      return '<div class="note-row">'+eN+'<span>'+n.titre+'</span><span class="note-val '+cls+'">'+n.val+'/20</span></div>';
+    }).join('');
+    var pct=Math.round(moy/20*100);
+    div.innerHTML='<div class="notes-matiere-title">'+mat+' <span style="font-size:12px;color:var(--muted);font-weight:400;">— moyenne : <strong class="'+moyColor+'">'+moy.toFixed(1)+'/20</strong></span></div>'+rows
+      +'<div class="note-moyenne-bar"><div class="note-moyenne-fill" style="width:'+pct+'%;background:'+(moy<10?'var(--rouge)':moy<14?'#856404':'var(--vert)')+'"></div></div>'
+      +(notes[0].appreciation?'<div class="appreciation-box">💬 '+notes[0].appreciation+'</div>':'');
+    el.appendChild(div);
+  });
+}
+
+function saisirNote(){
+  var eleveId=document.getElementById('note-eleve').value;
+  var matiere=document.getElementById('note-matiere').value.trim();
+  var val=parseFloat(document.getElementById('note-val').value);
+  var appre=document.getElementById('note-appre').value.trim();
+  var trim=parseInt(document.getElementById('note-trim').value)||1;
+  if(!eleveId||!matiere||isNaN(val)){showToast('Renseignez l élève, la matière et la note');return;}
+  _notes.push({id:Date.now(),eleveId:eleveId,matiere:matiere,val:val,titre:matiere+' — '+new Date().toLocaleDateString('fr-FR'),appreciation:appre,trimestre:trim,ts:Date.now(),auteur:currentUser.nom});
+  try{localStorage.setItem('notes_v1',JSON.stringify(_notes));}catch(e){}
+  showToast('Note enregistrée !');
+  document.getElementById('note-val').value='';
+  document.getElementById('note-appre').value='';
+  renderNotes();
+}
+window.saisirNote=saisirNote;
+
+// ── 11. Export PDF (devoirs) ──────────────────────────────────────────────────
+function exportDevoirsPDF(){
+  var printW=window.open('','_blank');
+  if(!printW){showToast('Activez les popups pour exporter');return;}
+  var rows=_devoirsData.map(function(d){
+    var fait=_triFait[d.id]?'✅':'⬜';
+    return '<tr><td>'+fait+'</td><td>'+(d.matiere||'')+'</td><td>'+(d.titre||d.title||'')+'</td><td>'+(d.date||'')+'</td><td style="font-size:12px;color:#666;">'+(d.desc||'')+'</td></tr>';
+  }).join('');
+  printW.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Devoirs — Franconville ENT</title><style>body{font-family:Segoe UI,sans-serif;padding:30px;color:#1a2640;}h1{color:#1a3a6b;border-bottom:2px solid #1a3a6b;padding-bottom:8px;}table{width:100%;border-collapse:collapse;margin-top:20px;}th{background:#1a3a6b;color:white;padding:10px 12px;text-align:left;font-size:12px;text-transform:uppercase;}td{padding:10px 12px;border-bottom:1px solid #dde3f0;vertical-align:top;}tr:nth-child(even) td{background:#f0f4f8;}@media print{button{display:none;}}</style></head><body>'
+    +'<h1>📚 Devoirs — Franconville ENT</h1><p style="color:#6b7a99;font-size:13px;">Imprimé le '+new Date().toLocaleDateString('fr-FR')+' &middot; Élève : '+(currentUser.nom||'')+'</p>'
+    +'<table><thead><tr><th>Fait</th><th>Matière</th><th>Devoir</th><th>Date limite</th><th>Détails</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    +'<br><button onclick="window.print()" style="padding:10px 24px;background:#1a3a6b;color:white;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700;">🖨️ Imprimer</button>'
+    +'</body></html>');
+  printW.document.close();
+  showToast('Aperçu PDF ouvert dans un nouvel onglet');
+}
+window.exportDevoirsPDF=exportDevoirsPDF;
+
+function exportCartePDF(){
+  var nom=document.getElementById('carte-nom').textContent;
+  var classe=document.getElementById('carte-class').textContent;
+  var id=document.getElementById('carte-id-display').textContent;
+  var tickets=document.getElementById('carte-tickets').textContent;
+  var printW=window.open('','_blank');
+  if(!printW){showToast('Activez les popups pour exporter');return;}
+  printW.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Carte scolaire — '+nom+'</title><style>body{font-family:Segoe UI,sans-serif;padding:40px;display:flex;justify-content:center;align-items:center;min-height:80vh;background:#f0f4f8;} .card{background:linear-gradient(135deg,#1a3a6b,#2a5298);color:white;border-radius:18px;padding:32px;width:380px;box-shadow:0 8px 32px rgba(0,0,0,.3);} h2{margin:0 0 6px;font-size:22px;} .sub{opacity:.75;font-size:14px;} .tickets{font-size:48px;font-weight:800;margin:20px 0 4px;} .label{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.5px;} .meta{font-size:12px;opacity:.6;margin-top:20px;} @media print{button{display:none;}}</style></head><body>'
+    +'<div class="card"><div class="label">Carte scolaire</div><h2>'+nom+'</h2><div class="sub">'+classe+' &middot; '+id+'</div><div class="tickets">'+tickets+'</div><div class="label">Tickets cantine restants</div><div class="meta">Ecole Elémentaire Franconville &middot; Imprimée le '+new Date().toLocaleDateString('fr-FR')+'</div></div>'
+    +'<br><button onclick="window.print()" style="margin:24px auto;display:block;padding:10px 24px;background:#1a3a6b;color:white;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700;">🖨️ Imprimer</button>'
+    +'</body></html>');
+  printW.document.close();
+  showToast('Aperçu carte PDF ouvert');
+}
+window.exportCartePDF=exportCartePDF;
+
+function demanderRDV(){
+  var m=document.getElementById('rdv-motif').value;
+  showToast('Demande de RDV envoyee - Motif: '+m);
+  document.getElementById('rdv-msg').value='';
+}
+
+function acceptRDV(btn){
+  var item=btn.closest('.rdv-item');
+  item.style.background='#d4edda';
+  item.querySelectorAll('button').forEach(function(b){b.remove();});
+  showToast('RDV accepte !');
+}
+
+function refuseRDV(btn){
+  btn.closest('.rdv-item').remove();
+  showToast('RDV refuse');
+}
+
+var PHOTO_EMOJI={
+  'grand-palais':['&#127963;','&#127912;','&#128247;','&#128444;','&#128220;','&#127994;'],
+  'chateau-versailles':['&#127984;','&#127800;','&#127754;','&#128081;','&#128758;','&#127807;'],
+  'musee-histoire':['&#129429;','&#9876;','&#127994;','&#128476;','&#129507;','&#128270;']
+};
+
+function selectChapter(btn,key){
+  document.querySelectorAll('.chapter-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  var grid=document.getElementById('photo-grid'); grid.innerHTML='';
+  var emojis=PHOTO_EMOJI[key]||['&#128247;'];
+  emojis.forEach(function(e){var d=document.createElement('div');d.className='photo-thumb';d.innerHTML=e;grid.appendChild(d);});
+}
+
+function addFakePhoto(){
+  var emojis=['&#127881;','&#128518;','&#128515;','&#10024;','&#128079;'];
+  var d=document.createElement('div'); d.className='photo-thumb'; d.innerHTML=emojis[Math.floor(Math.random()*emojis.length)];
+  document.getElementById('photo-grid').appendChild(d);
+  showToast('Photo ajoutee !');
+}
+
+function addChapter(){
+  var name=document.getElementById('new-chapter-name').value.trim();
+  if(!name) return;
+  var key=name.toLowerCase().replace(/\s/g,'-');
+  PHOTO_EMOJI[key]=['&#128247;'];
+  var btn=document.createElement('button');
+  btn.className='chapter-btn';
+  btn.textContent=name;
+  btn.setAttribute('onclick','selectChapter(this,\''+key.replace(/'/g, "\\'")+'\')');
+  document.getElementById('photo-chapters').appendChild(btn);
+  document.getElementById('new-chapter-name').value='';
+  showToast('Nouveau chapitre cree : '+name);
+}
+
+function openGar(name){
+  showToast('Ouverture de '+name+'...');
+}
+
+function addGarApp(){
+  var name=document.getElementById('gar-new-name').value.trim();
+  var cat=document.getElementById('gar-new-cat').value.trim();
+  if(!name) return;
+  var d=document.createElement('div');
+  d.className='gar-app';
+  d.setAttribute('onclick','openGar(\''+name.replace(/'/g, "\\'")+'\')');
+  d.innerHTML='<div class="gar-icon">&#128187;</div><div class="gar-name">'+name+'</div><div class="gar-cat">'+cat+'</div><div class="gar-badge">Actif</div>';
+  document.getElementById('gar-grid').appendChild(d);
+  document.getElementById('gar-new-name').value='';
+  document.getElementById('gar-new-cat').value='';
+  showToast('Logiciel ajoute au GAR !');
+}
+
+var QUESTIONS={
+  maths:[
+    {q:"Combien font 7 x 8 ?",opts:['52','54','56','58'],r:2},
+    {q:"Quel est le resultat de 144 / 12 ?",opts:['10','11','12','13'],r:2},
+    {q:"Combien font 2/3 + 1/3 ?",opts:['1','2/6','1/2','3/3'],r:0},
+    {q:"Perimetre d'un carre de cote 5 cm ?",opts:['10 cm','15 cm','20 cm','25 cm'],r:2},
+    {q:"Combien font 15% de 200 ?",opts:['15','20','30','35'],r:2}
+  ],
+  francais:[
+    {q:"Pluriel de \"travail\" ?",opts:['travails','travaux','travailles','travailes'],r:1},
+    {q:"Temps de \"Il chantait\" ?",opts:['present','futur','imparfait','passe compose'],r:2},
+    {q:"Nature de \"rapidement\" ?",opts:['nom','adjectif','adverbe','verbe'],r:2},
+    {q:"Antonyme de \"lumineux\" ?",opts:['brillant','sombre','clair','eclatant'],r:1},
+    {q:"Accordez : Les filles sont (beau)",opts:['beau','beaux','belles','belle'],r:2}
+  ],
+  culture:[
+    {q:"Capitale de la France ?",opts:['Lyon','Marseille','Paris','Bordeaux'],r:2},
+    {q:"Qui a peint la Joconde ?",opts:['Picasso','Monet','Leonardo da Vinci','Raphael'],r:2},
+    {q:"Combien de continents ?",opts:['5','6','7','8'],r:2},
+    {q:"Debut de la Revolution francaise ?",opts:['1789','1799','1804','1815'],r:0},
+    {q:"Plus grand ocean du monde ?",opts:['Atlantique','Arctique','Indien','Pacifique'],r:3}
+  ]
+};
+
+function selectJeuTab(btn,cat){
+  document.querySelectorAll('.jeu-tab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  jeuCategory=cat;jeuScore=0;jeuTotal=0;updateScore();loadQuestion();
+}
+
+function initJeu(){loadQuestion();}
+
+function loadQuestion(){
+  var qs=QUESTIONS[jeuCategory];
+  currentQ=qs[Math.floor(Math.random()*qs.length)];
+  jeuAnswered=false;
+  document.getElementById('jeu-question').textContent=currentQ.q;
+  document.getElementById('jeu-feedback').textContent='';
+  document.getElementById('btn-next').style.display='none';
+  var opts=document.getElementById('jeu-options'); opts.innerHTML='';
+  currentQ.opts.forEach(function(opt,i){
+    var btn=document.createElement('button'); btn.className='jeu-option'; btn.textContent=opt;
+    btn.addEventListener('click',function(){answerJeu(i,btn);});
+    opts.appendChild(btn);
+  });
+}
+
+function answerJeu(idx,btn){
+  if(jeuAnswered) return; jeuAnswered=true; jeuTotal++;
+  var opts=document.querySelectorAll('.jeu-option');
+  opts[currentQ.r].classList.add('correct');
+  var fb=document.getElementById('jeu-feedback');
+  if(idx===currentQ.r){ jeuScore++; fb.textContent='Bravo, bonne reponse !'; fb.style.color='var(--vert)'; }
+  else{ btn.classList.add('wrong'); fb.textContent='Mauvaise reponse. La bonne etait : '+currentQ.opts[currentQ.r]; fb.style.color='var(--rouge)'; }
+  updateScore(); document.getElementById('btn-next').style.display='inline-block';
+}
+
+function nextQuestion(){loadQuestion();}
+function updateScore(){document.getElementById('score-val').textContent=jeuScore;document.getElementById('score-total').textContent=jeuTotal;}
+
+function renderAdminAccounts(){
+  var tbody=document.getElementById('admin-tbody');
+  if(!tbody) return;
+  tbody.innerHTML='';
+  var keys=Object.keys(USERS);
+  if(keys.length===0){
+    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:20px;color:#856404;background:#fff3cd;">Aucun compte chargé depuis Firebase.</td></tr>';
+    return;
+  }
+  var RL={directrice:'Directrice',prof:'Professeure',eleve:'Eleve',parent:'Parent',benevole:'Benevole'};
+  var BC={directrice:'#f8d7da;color:#721c24',prof:'#fff3cd;color:#856404',eleve:'#d1ecf1;color:#0c5460',parent:'#d4edda;color:#155724',benevole:'#e2e3e5;color:#383d41'};
+  keys.forEach(function(id){
+    var u=USERS[id];
+    var bc=BC[u.role]||'#e2e3e5;color:#383d41';
+    var statut=(u.role==='eleve'&&!u.enfant_id)
+      ?'<span style="color:#856404;font-weight:700;">En attente</span>'
+      :'<span style="color:#2d7a2d;font-weight:700;">Actif</span>';
+    // Bouton mot de passe temporaire si disponible
+    var pwBtn=u.pwTemp
+      ?'<button class="btn-sm" style="background:#d1ecf1;color:#0c5460;padding:4px 8px;border-radius:6px;border:none;cursor:pointer;font-size:11px;font-weight:700;margin-right:4px;" onclick="alert(\'Identifiant : '+id+'\\nMot de passe : '+u.pwTemp+'\')">🔑 Voir MDP</button>'
+      :'';
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td><code style="background:#f0f4f8;padding:2px 6px;border-radius:4px;">'+id+'</code></td>'+
+      '<td>'+u.nom+'</td>'+
+      '<td><span style="padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;background:'+bc+'">'+(RL[u.role]||u.role)+'</span></td>'+
+      '<td>'+(u.classe||'-')+'</td>'+
+      '<td>'+(u.enfant||'-')+'</td>'+
+      '<td>'+statut+'</td>'+
+      '<td style="white-space:nowrap;">'+pwBtn+
+        (u.role!=='directrice'?'<button class="btn-sm" style="background:#fff3cd;color:#856404;padding:4px 8px;border-radius:6px;border:none;cursor:pointer;font-size:11px;font-weight:700;" onclick="resetPassword(\''+id+'\')">Reset MDP</button> ':'')+
+        (u.role==='eleve'?'<span style="font-size:12px;color:#6b7a99;margin-left:4px;">'+(u.tickets||0)+' tickets</span>':'')+
+      '</td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function adminTab(btn,tab){
+  document.querySelectorAll('#page-admin .chapter-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  ['comptes','classes','liaisons','alarme'].forEach(function(t){
+    var el=document.getElementById('admin-tab-'+t); if(el) el.style.display=t===tab?'block':'none';
+  });
+  if(tab==='comptes') renderAdminAccounts();
+  if(tab==='liaisons') populateLiaisonOptions();
+  if(tab==='classes') populateClassesTab();
+}
+
+function filterTable(q){
+  document.querySelectorAll('#admin-tbody tr').forEach(function(r){r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':' none';});
+}
+
+function populateLiaisonOptions(){
+  var eleveSelect=document.getElementById('lien-eleve');
+  var parentSelect=document.getElementById('lien-parent');
+  if(!eleveSelect||!parentSelect) return;
+  eleveSelect.innerHTML=''; parentSelect.innerHTML='';
+  Object.keys(USERS).forEach(function(id){
+    var u=USERS[id];
+    if(u.role==='eleve'){
+      var opt=document.createElement('option'); opt.value=id; opt.textContent=u.nom+' ('+id+')'; eleveSelect.appendChild(opt);
+    } else if(u.role==='parent'){
+      var opt=document.createElement('option'); opt.value=id; opt.textContent=u.nom+' ('+id+')'; parentSelect.appendChild(opt);
+    }
+  });
+  if(!eleveSelect.options.length){ eleveSelect.innerHTML='<option disabled>Aucun élève disponible</option>'; }
+  if(!parentSelect.options.length){ parentSelect.innerHTML='<option disabled>Aucun parent disponible</option>'; }
+}
+
+function openCreateModal(){
+  updateCreateForm(); updateCreatePreview();
+  document.getElementById('modal-create').classList.add('open');
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function updateCreateForm(){
+  var role=document.getElementById('create-role').value;
+  var extra=document.getElementById('create-extra');
+  var html='';
+  if(role==='eleve' || role==='prof'){
+    html='<div class="form-group"><label>Classe</label><input type="text" id="create-classe" placeholder="Ex: CE2A" oninput="updateCreatePreview()"></div>';
+  } else if(role==='parent'){
+    html='<div class="form-group"><label>Identifiant de l enfant (optionnel)</label><input type="text" id="create-enfant-id" placeholder="Ex: jeand234" oninput="updateCreatePreview()"></div>';
+  }
+  extra.innerHTML=html;
+  updateCreatePreview();
+}
+
+var _rndNum=null;
+function updateCreatePreview(){
+  var p=document.getElementById('create-prenom').value.trim().toLowerCase().replace(/\s/g,'');
+  var n=document.getElementById('create-nom').value.trim().toLowerCase().replace(/\s/g,'');
+  if(!p||!n) return;
+  if(!_rndNum) _rndNum=Math.floor(Math.random()*900)+100;
+  var id=p.charAt(0)+n.substring(0,4)+_rndNum;
+  document.getElementById('create-id-preview').textContent=id;
+}
+
+async function createCompte(){
+  var p=document.getElementById('create-prenom').value.trim();
+  var n=document.getElementById('create-nom').value.trim();
+  var role=document.getElementById('create-role').value;
+  if(!p||!n){showToast('Remplissez tous les champs');return;}
+  var id=document.getElementById('create-id-preview').textContent;
+  if(!id || id==='-'){showToast('Saisissez un prénom et un nom d\'abord');return;}
+  if(USERS[id]){showToast('Ce compte existe déjà : '+id);return;}
+  // Normaliser les accents pour éviter É, À, Î dans le mot de passe
+  var pN=p.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s/g,'');
+  var nN=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s/g,'');
+  var pw=pN.charAt(0).toUpperCase()+nN.charAt(0).toUpperCase()+Math.floor(Math.random()*9000+1000)+'!';
+  var pwHash=await hashPassword(pw);
+  var user={
+    pwHash:pwHash,
+    pwTemp:pw,
+    role:role,
+    nom:p+' '+n,
+    initiales:p[0].toUpperCase()+n[0].toUpperCase(),
+    classe:null,
+    needsPasswordChange:true
+  };
+  if(role==='eleve') user.tickets=0;
+  var classeEl=document.getElementById('create-classe');
+  var classe=classeEl?classeEl.value.trim():'';
+  var enfantEl=document.getElementById('create-enfant-id');
+  var enfant_id=enfantEl?enfantEl.value.trim().toLowerCase():'';
+  if(classe&&(role==='eleve'||role==='prof')) user.classe=classe;
+  if(enfant_id&&role==='parent'&&USERS[enfant_id]){user.enfant_id=enfant_id;user.enfant=USERS[enfant_id].nom;}
+  USERS[id]=user;
+  await saveUserToFirebase(id,user);
+  renderAdminAccounts();
+  populateLiaisonOptions();
+  _rndNum=null;
+  closeModal('modal-create');
+  showPasswordModal(id,pw);
+}
+
+function showPasswordModal(id, pw){
+  var existing = document.getElementById('modal-pw-result');
+  if(existing) existing.remove();
+  var m = document.createElement('div');
+  m.id = 'modal-pw-result';
+  m.className = 'modal-bg open';
+  m.innerHTML = `
+    <div class="modal" style="text-align:center;">
+      <div style="font-size:48px;margin-bottom:8px;">✅</div>
+      <h3 style="margin-bottom:8px;">Compte créé avec succès</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Notez ces informations — le mot de passe ne sera plus affiché.</p>
+      <div style="background:var(--bg);border-radius:12px;padding:20px;margin-bottom:20px;text-align:left;">
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:4px;">Identifiant</div>
+          <div style="font-size:20px;font-weight:800;font-family:monospace;color:var(--bleu);">${id}</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:4px;">Mot de passe temporaire</div>
+          <div style="font-size:24px;font-weight:800;font-family:monospace;color:var(--rouge);letter-spacing:2px;">${pw}</div>
+        </div>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="document.getElementById('modal-pw-result').remove();">J'ai noté les informations</button>
+    </div>`;
+  document.body.appendChild(m);
+}
+
+function getClasses(){
+  // Extrait toutes les classes uniques depuis les comptes Firebase
+  var classes=new Set();
+  Object.values(USERS).forEach(function(u){ if(u.classe) classes.add(u.classe); });
+  return Array.from(classes).sort();
+}
+
+function populateClassesTab(){
+  // Remplir select élèves (sans classe ou avec classe déjà assignée)
+  var selEleve=document.getElementById('link-eleve');
+  var selClasse=document.getElementById('link-classe');
+  if(!selEleve||!selClasse) return;
+
+  selEleve.innerHTML='<option value="">-- Sélectionner un élève --</option>';
+  Object.entries(USERS).forEach(function(e){
+    if(e[1].role==='eleve'){
+      var opt=document.createElement('option');
+      opt.value=e[0];
+      opt.textContent=e[1].nom+(e[1].classe?' (actuellement: '+e[1].classe+')':' (sans classe)');
+      selEleve.appendChild(opt);
+    }
+  });
+
+  var classes=getClasses();
+  selClasse.innerHTML='<option value="">-- Sélectionner une classe --</option>';
+  classes.forEach(function(c){
+    var opt=document.createElement('option');
+    opt.value=c; opt.textContent=c;
+    selClasse.appendChild(opt);
+  });
+  if(classes.length===0){
+    selClasse.innerHTML='<option value="">Aucune classe — créez-en une ci-dessus</option>';
+  }
+
+  renderClassesOverview();
+}
+
+function renderClassesOverview(){
+  var container=document.getElementById('classes-overview');
+  if(!container) return;
+  var classes=getClasses();
+  if(classes.length===0){
+    container.innerHTML='<div style="color:var(--muted);font-size:14px;">Aucune classe créée.</div>';
+    return;
+  }
+  container.innerHTML='';
+  classes.forEach(function(c){
+    var membres=Object.entries(USERS).filter(function(e){return e[1].classe===c;});
+    var eleves=membres.filter(function(e){return e[1].role==='eleve';});
+    var profs=membres.filter(function(e){return e[1].role==='prof';});
+    var div=document.createElement('div');
+    div.style.cssText='border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;';
+    div.innerHTML=
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">'
+        +'<div style="font-size:15px;font-weight:800;color:var(--bleu);">'+c+'</div>'
+        +'<div style="font-size:12px;color:var(--muted);">'+eleves.length+' élève(s) · '+profs.length+' prof(s)</div>'
+      +'</div>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:6px;">'
+        +membres.map(function(e){
+          var color=e[1].role==='prof'?'#fff3cd;color:#856404':'#d1ecf1;color:#0c5460';
+          return '<span style="padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;background:'+color+';">'+e[1].nom+'</span>';
+        }).join('')
+      +'</div>';
+    container.appendChild(div);
+  });
+}
+
+function creerClasse(){
+  var nom=document.getElementById('new-classe-name').value.trim();
+  if(!nom){showToast('Entrez un nom de classe');return;}
+  // Vérifier qu'elle n'existe pas déjà
+  if(getClasses().includes(nom)){showToast('Cette classe existe déjà');return;}
+  // La classe n'est créée réellement que quand un élève y est affecté
+  // On pré-remplit le select pour faciliter l'affectation immédiate
+  var selClasse=document.getElementById('link-classe');
+  var opt=document.createElement('option');
+  opt.value=nom; opt.textContent=nom; opt.selected=true;
+  selClasse.appendChild(opt);
+  document.getElementById('new-classe-name').value='';
+  renderClassesOverview();
+  showToast('Classe "'+nom+'" prête — affectez des élèves ci-dessous');
+}
+
+async function lierClasse(){
+  var eleveId=document.getElementById('link-eleve').value;
+  var classe=document.getElementById('link-classe').value;
+  var res=document.getElementById('classes-result');
+  if(!eleveId){res.innerHTML='<div style="color:#856404;background:#fff3cd;padding:10px;border-radius:8px;">Sélectionnez un élève.</div>';return;}
+  if(!classe){res.innerHTML='<div style="color:#856404;background:#fff3cd;padding:10px;border-radius:8px;">Sélectionnez ou créez une classe.</div>';return;}
+  var u=USERS[eleveId];
+  if(!u){showToast('Élève introuvable');return;}
+  var ancienneClasse=u.classe||'(aucune)';
+  u.classe=classe;
+  await saveUserToFirebase(eleveId, u);
+  res.innerHTML='<div style="background:#d4edda;border-radius:8px;padding:12px;color:#155724;font-weight:700;">✅ '+u.nom+' affecté(e) à la classe <strong>'+classe+'</strong> (était: '+ancienneClasse+')</div>';
+  populateClassesTab();
+  showToast(u.nom+' → '+classe);
+}
+
+function lierParent(){
+  var eleve=document.getElementById('lien-eleve').value;
+  var parent=document.getElementById('lien-parent').value;
+  if(USERS[parent]&&USERS[eleve]){
+    USERS[parent].enfant=USERS[eleve].nom;
+    USERS[parent].enfant_id=eleve;
+    saveUserToFirebase(parent, USERS[parent]);
+  }
+  document.getElementById('liaisons-result').innerHTML='<div style="background:#d4edda;border-radius:8px;padding:12px;color:#155724;font-weight:700;">Liaison activee : '+parent+' et '+eleve+'</div>';
+  showToast('Liaison effectuee ! Compte enfant maintenant actif.');
+}
+
+async function resetPassword(id){
+  if(!USERS[id]){showToast('Compte introuvable');return;}
+  var u=USERS[id];
+  var pN=(u.nom||id).split(' ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  var nN=(u.nom||id).split(' ')[1]||id;
+  nN=nN.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  var pw=pN.charAt(0).toUpperCase()+nN.charAt(0).toUpperCase()+Math.floor(Math.random()*9000+1000)+'!';
+  USERS[id].pwHash = await hashPassword(pw);
+  USERS[id].pwTemp = pw;
+  await saveUserToFirebase(id, USERS[id]);
+  if(currentUser&&currentUser.role==='directrice') renderAdminAccounts();
+  showPasswordModal(id, pw);
+}
+
+function triggerAlarm(type){
+  var overlay=document.getElementById('alarm-overlay');
+  overlay.className=type==='incendie'?'incendie':'intrusion';
+  overlay.style.display='flex';
+  if(type==='incendie'){
+    document.getElementById('alarm-icon').innerHTML='&#128293;';
+    document.getElementById('alarm-text').textContent='ALARME INCENDIE';
+    document.getElementById('alarm-sub').textContent='EVACUEZ LE BATIMENT IMMEDIATEMENT';
+  } else {
+    document.getElementById('alarm-icon').innerHTML='&#127939;';
+    document.getElementById('alarm-text').textContent='ALERTE INTRUSION';
+    document.getElementById('alarm-sub').textContent='CACHEZ-VOUS ! Confinement immediat - ne sortez pas !';
+  }
+  try{
+    var ctx=new AudioContext();
+    function beep(freq,t,dur){
+      var o=ctx.createOscillator(); var g=ctx.createGain(); o.connect(g); g.connect(ctx.destination);
+      o.frequency.value=freq; g.gain.setValueAtTime(0.4,ctx.currentTime+t); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+dur);
+      o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+dur+0.1);
+    }
+    for(var i=0;i<8;i++){beep(type==='incendie'?880:440,i*0.3,0.25); if(type==='incendie') beep(1100,i*0.3+0.15,0.15);}
+  } catch(e){}
+}
+
+function dismissAlarm(){
+  if(currentUser&&currentUser.role==='directrice'){
+    document.getElementById('alarm-overlay').style.display='none';
+    showToast('Alarme acquittee par la directrice');
+  } else showToast('Seule la directrice peut acquitter l alarme');
+}
+
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show');},3500);
+}
+
+window.dismissAlarm = dismissAlarm;
+window.doLogin = doLogin;
+window.openDirectriceCode = openDirectriceCode;
+window.validateDirectriceCode = validateDirectriceCode;
+window.triggerAlarm = triggerAlarm;
+window.doLogout = doLogout;
+window.addActu = addActu;
+window.selectRecharge = selectRecharge;
+window.selectPay = selectPay;
+window.doRecharge = doRecharge;
+window.scanLookup = scanLookup;
+window.addDevoir = addDevoir;
+window.sendChat = sendChat;
+window.signalerAbsence = signalerAbsence;
+window.demanderRDV = demanderRDV;
+window.acceptRDV = acceptRDV;
+window.refuseRDV = refuseRDV;
+window.selectChapter = selectChapter;
+window.addFakePhoto = addFakePhoto;
+window.addChapter = addChapter;
+window.openGar = openGar;
+window.addGarApp = addGarApp;
+window.selectJeuTab = selectJeuTab;
+window.nextQuestion = nextQuestion;
+window.adminTab = adminTab;
+window.filterTable = filterTable;
+window.openCreateModal = openCreateModal;
+window.closeModal = closeModal;
+window.updateCreateForm = updateCreateForm;
+window.updateCreatePreview = updateCreatePreview;
+window.createCompte = createCompte;
+window.lierClasse = lierClasse;
+window.creerClasse = creerClasse;
+window.lierParent = lierParent;
+window.showPage = showPage;
+window.showToast = showToast;
+window.retirerTickets = retirerTickets;
+window.resetPassword = resetPassword;
+window.renderAdminAccounts = renderAdminAccounts;
+window.saveUserToFirebase = saveUserToFirebase;
+window.validerNouveauMDP = validerNouveauMDP;
+window.supprimerMessage = supprimerMessage;
+window.triDevoirs = triDevoirs;
+// Nouvelles fonctions
+window.showMPList = showMPList;
+window.showMPNewForm = showMPNewForm;
+window.startMPParent = startMPParent;
+window.loadAbsenceHistory = loadAbsenceHistory;
+window.loadNotes = loadNotes;
+</script>
+</body>
+</html>
